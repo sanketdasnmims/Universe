@@ -1,6 +1,6 @@
 import {
-  AmbientLight, BackSide, Color, DirectionalLight, GLSL3, HemisphereLight, Mesh, type Object3D, PMREMGenerator, PerspectiveCamera, Scene,
-  ShaderMaterial, SphereGeometry, Vector3, type WebGLRenderer,
+  AdditiveBlending, AmbientLight, BackSide, Color, DirectionalLight, GLSL3, HemisphereLight, Mesh, type Object3D, PerspectiveCamera, Scene,
+  ShaderMaterial, SphereGeometry, Vector3,
 } from 'three';
 import { type Place, World } from '../sim/World';
 import { sunColor } from './bodies/starlight';
@@ -16,9 +16,8 @@ export class Stage {
   /** Direction to the light, for effects that shade themselves. */
   readonly sunDirection = new Vector3(1, 0, 0);
 
-  constructor(private readonly world: World, renderer: WebGLRenderer, origin: Place, shadowSize: number) {
+  constructor(private readonly world: World, origin: Place, shadowSize: number) {
     this.origin = origin;
-    this.scene.environment = this.makeEnvironment(renderer);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.setScalar(shadowSize);
     this.sun.shadow.normalBias = 0.12;
@@ -38,6 +37,15 @@ export class Stage {
     this.sun.position.setLength(radius * 2);
     this.sun.userData.reach = radius * 2;
   }
+
+  /** Point the shadow map at something other than the origin. */
+  aimShadows(at: Vector3): void { this.shadowAt.copy(at); }
+  private readonly shadowAt = new Vector3();
+  /** Overrides the computed key light, for sets with their own sky. */
+  key: { direction: Vector3; color: Color; intensity: number } | null = null;
+
+  /** Inside a hull: no glow from outside except through the windows. */
+  indoors = false;
 
   show(...objects: Object3D[]): void { this.scene.add(...objects); }
   hide(...objects: Object3D[]): void { this.scene.remove(...objects); }
@@ -67,7 +75,13 @@ export class Stage {
       strength = 0.45;
     }
     this.sun.intensity = strength * 3.7;
-    this.sun.position.copy(this.sunDirection).multiplyScalar(this.sun.userData.reach as number);
+    if (this.key) {
+      this.sunDirection.copy(this.key.direction);
+      this.sun.color.copy(this.key.color);
+      this.sun.intensity = this.key.intensity;
+    }
+    this.sun.target.position.copy(this.shadowAt);
+    this.sun.position.copy(this.sunDirection).multiplyScalar(this.sun.userData.reach as number).add(this.shadowAt);
 
     const away = toBody.normalize().negate();
     const cover = Math.min((body.radius / (body.radius + Math.max(altitude, 0))) ** 2, 1);
@@ -75,28 +89,25 @@ export class Stage {
     this.shine.position.copy(away);
     this.shine.color.set(0x05070c).lerp(new Color(0.42, 0.62, 1), daylight);
     this.shine.groundColor.set(body.kind === 'star' ? 0xffd9b0 : 0x7fa6d8);
-    this.shine.intensity = cover * lit * 1.1 + daylight * 1.4;
-    this.fill.intensity = 0.05 + daylight * 0.25;
-    this.scene.environmentIntensity = 0.12 + 0.5 * strength + daylight * 0.35;
+    const open = this.indoors ? 0.05 : 1;
+    this.shine.intensity = (cover * lit * 0.55 + daylight * 0.5) * open;
+    this.fill.intensity = (0.03 + daylight * 0.05) * open;
+    this.scene.environmentIntensity = 0.9;
   }
+}
 
-  /** Soft studio-like reflections so bare metal reads as metal in black space. */
-  private makeEnvironment(renderer: WebGLRenderer) {
-    const generator = new PMREMGenerator(renderer);
-    const scene = new Scene();
-    scene.add(new Mesh(new SphereGeometry(10, 48, 24), new ShaderMaterial({
-      glslVersion: GLSL3, side: BackSide,
-      vertexShader: 'out vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: /* glsl */ `
-        precision highp float; in vec3 d; out vec4 o;
-        void main() {
-          vec3 n = normalize(d);
-          float key = pow(max(dot(n, normalize(vec3(0.7, 0.3, 0.6))), 0.0), 40.0) * 9.0;
-          float strip = smoothstep(0.06, 0.0, abs(n.z - 0.35)) * smoothstep(-0.2, 0.8, -n.x) * 1.3;
-          float glow = smoothstep(0.1, -0.7, n.z) * 0.5;
-          o = vec4(vec3(1.0, 0.93, 0.84) * key + vec3(0.6, 0.78, 1.0) * strip + vec3(0.2, 0.36, 0.62) * glow + 0.02, 1.0);
-        }`,
-    })));
-    return generator.fromScene(scene, 0.02).texture;
-  }
+/** Soft lamps drawn only into reflections. */
+export function studio(): Mesh {
+  return new Mesh(new SphereGeometry(10, 48, 24), new ShaderMaterial({
+    glslVersion: GLSL3, side: BackSide, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending,
+    vertexShader: 'out vec3 d; void main() { d = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: /* glsl */ `
+      precision highp float; in vec3 d; out vec4 o;
+      void main() {
+        vec3 n = normalize(d);
+        float key = pow(max(dot(n, normalize(vec3(0.7, 0.3, 0.6))), 0.0), 30.0) * 0.5;
+        float strip = smoothstep(0.07, 0.0, abs(n.z - 0.35)) * smoothstep(-0.2, 0.8, -n.x) * 0.22;
+        o = vec4(vec3(1.0, 0.93, 0.84) * key + vec3(0.6, 0.78, 1.0) * strip + 0.006, 1.0);
+      }`,
+  }));
 }

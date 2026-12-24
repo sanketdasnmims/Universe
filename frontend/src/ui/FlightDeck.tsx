@@ -4,18 +4,20 @@ import type { Mission } from '../mission/Mission';
 import { SPEED_PRESETS, throttleToSpeed } from '../sim/Ship';
 import { formatSpeed } from '../core/units';
 import { type CameraMode, patch, useStore } from '../state/store';
+import { Actions } from './Actions';
 import { Markers } from './Markers';
 import { NavPanel } from './NavPanel';
 import { Readings } from './Readings';
 
 const CAMERA_LABEL: Record<CameraMode, string> = { chase: 'Chase', nose: 'Nose', orbit: 'Orbit' };
-const JUMP_LABEL = { align: 'Coming about', charge: 'Charging the field', warp: 'Warp' };
+const JUMP_LABEL = { turn: 'Coming about', slingshot: 'Slingshot', warp: 'Warp', orbit: 'Orbit insertion' };
 const KEYS: [string, string][] = [
   ['Drag or arrows', 'Steer'], ['W / S or wheel', 'Speed up / slow down'], ['Q / E', 'Roll'], ['Space', 'Stop'],
   ['N', 'Destinations'], ['J', 'Engage warp'], ['C', 'Change camera'], ['H', 'Hide everything'],
 ];
 
 export function FlightDeck({ mission }: { mission: Mission }) {
+  const caption = useStore((s) => s.caption);
   const { targetId, bodies, jump, jumpProgress, navOpen, helpOpen, camera, muted } = useStore();
   const target = bodies.find((b) => b.id === targetId);
   return (
@@ -28,7 +30,8 @@ export function FlightDeck({ mission }: { mission: Mission }) {
           <button onClick={() => mission.setMuted(!muted)}>{muted ? 'Sound off' : 'Sound on'}</button>
           <button aria-pressed={helpOpen} onClick={() => patch({ helpOpen: !helpOpen })}>Controls</button>
         </div>
-        {!jump && <StoryCard />}
+        {!jump && <StoryCard mission={mission} />}
+        {jump && caption && <p className="caption" role="status">{caption}</p>}
         {helpOpen && !navOpen && (
           <dl className="help">
             {KEYS.map(([key, use]) => <div key={key}><dt>{key}</dt><dd>{use}</dd></div>)}
@@ -40,6 +43,7 @@ export function FlightDeck({ mission }: { mission: Mission }) {
               <b>{JUMP_LABEL[jump]}</b>
               <span>{target?.name}</span>
               <progress value={jumpProgress} max={1} />
+              <button onClick={() => mission.skip()}>Skip ahead</button>
             </div>
           ) : (
             <>
@@ -72,10 +76,11 @@ function Throttle({ mission }: { mission: Mission }) {
   );
 }
 
-function StoryCard() {
+function StoryCard({ mission }: { mission: Mission }) {
   const body = useStore((s) => s.bodies.find((b) => b.id === s.arrivedId));
+  const actions = useStore((s) => s.actions);
   const [closed, setClosed] = useState<string | null>(null);
-  if (!body || closed === body.id) return null;
+  if (!body || closed === body.id) return actions.length ? <div className="story"><Actions mission={mission} /></div> : null;
   return (
     <article className="story" key={body.id}>
       <p className="kind">{KIND_LABEL[body.kind]}</p>
@@ -84,7 +89,8 @@ function StoryCard() {
       <dl>
         {Object.entries(body.facts).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
       </dl>
-      <button onClick={() => setClosed(body.id)}>Close</button>
+      <Actions mission={mission} />
+      <button className="quiet" onClick={() => setClosed(body.id)}>Close</button>
     </article>
   );
 }

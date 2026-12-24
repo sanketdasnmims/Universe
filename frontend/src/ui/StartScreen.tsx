@@ -16,9 +16,10 @@ export function StartScreen({ mission }: { mission: Mission | null }) {
         <h1>Universe</h1>
         {mission ? (
           <>
-            <p>Ride a rocket to the Space Station, board a warp ship, and go anywhere there is to go.</p>
+            <p>Suit up, ride a rocket to the Space Station, board a warp ship, and set foot on other worlds.</p>
             <div className="actions">
-              <button className="primary" onClick={() => mission.launch()}>Launch</button>
+              <button className="primary" onClick={() => mission.launch()}>Begin</button>
+              <button onClick={() => mission.skip()}>Skip to the countdown</button>
               <button onClick={() => mission.takeHelm()}>Skip to open flight</button>
             </div>
             <fieldset className="quality">

@@ -1,4 +1,5 @@
 import { AdditiveBlending, BoxGeometry, Color, DoubleSide, Group, InstancedMesh, LatheGeometry, Matrix4, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, ShaderMaterial, Vector2 } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { clamp, seeded } from '../../core/math';
 import { ModelBuilder, plating, windows } from './ModelBuilder';
 
@@ -32,17 +33,28 @@ export function createStarship(): Starship {
   b.box([9, 2.6, 16], hull, [0, 5.9, -68]).box([6, 1.8, 9], pale, [0, 7.7, -67]).box([6.1, 0.6, 7], lit, [0, 7.9, -67]);
   b.box([10, 2, 20], dark, [0, -5.6, -68]);
   b.box([22.5, 0.5, 10], accent, [0, 0, -66]);
+  // Bridge canopy and the observation deck's tall windows.
+  const glass = new MeshStandardMaterial({ color: 0x06090d, metalness: 0.75, roughness: 0.06, emissive: 0xffd6a0, emissiveIntensity: 0.05 });
+  for (let i = -2; i <= 2; i++) b.box([1.75, 0.12, 5.2], glass, [i * 1.95, 2.35 - Math.abs(i) * 0.24, -92.6], [0.36, 0, -i * 0.1]);
+  for (const x of [-1, 1]) for (let i = 0; i < 4; i++) b.box([0.14, 3.1, 2.4], glass, [x * (10.2 + i * 0.12), 0.6, -79.4 + i * 2.9], [0, x * 0.03, x * 0.12]);
 
   // Spine with cargo and tank modules.
   b.truss([0, 0, -58], [0, 0, 62], 6.4, 22, 0.42, metal);
   b.tube(2.1, 2.1, 118, dark, [0, 0, 2], turn, 24);
-  for (let i = 0; i < 4; i++) {
-    const z = -44 + i * 9.5;
+  // Hangar and field-generator modules, the two rooms big enough to see from outside.
+  b.add(new RoundedBoxGeometry(18.6, 9.4, 21.6, 6, 1.6), pale, [0, 1.9, -30.5]);
+  b.box([18.9, 1.1, 20], accent, [0, -1.9, -30.5]).box([12, 0.6, 16], dark, [0, -2.95, -30.5]);
+  for (const x of [-1, 1]) for (let i = 0; i < 5; i++) b.box([0.3, 2.7, 2.5], lit, [x * 9.35, 3, -37.6 + i * 3.4]);
+  b.tube(7.6, 7.6, 19, hull, [0, 1.6, 4], turn, 48);
+  for (let i = 0; i < 6; i++) b.ring(7.75, 0.42, dark, [0, 1.6, -4 + i * 3.2]);
+  for (const x of [-1, 1]) for (let i = 0; i < 4; i++) b.box([0.4, 2.2, 1.7], lit, [x * 7.55, 2.2, -2.2 + i * 3.6]);
+  for (const z of [-13.5, 22, 31]) {
+    const i = Math.round(z);
     for (const [x, y] of [[-6.6, 0], [6.6, 0], [0, 6.4], [0, -6.4]]) b.tube(2.9, 2.9, 7.6, i % 2 ? pale : hull, [x, y, z], turn, 28);
   }
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-    b.ball(4.6, pale, [Math.cos(a) * 7.4, Math.sin(a) * 7.4, 35], [1, 1, 1.5]);
+    b.ball(4.6, pale, [Math.cos(a) * 7.4, Math.sin(a) * 7.4, 40.5], [1, 1, 1.5]);
   }
   // Radiator fins.
   for (const x of [-1, 1]) for (let i = 0; i < 3; i++) b.box([20, 0.3, 7], dark, [x * 15, 0, 48 + i * 8.2], [0, 0, x * 0.32]);

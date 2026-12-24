@@ -6,6 +6,7 @@ import { type LaunchSite, createLaunchSite } from '../../render/models/launchSit
 import { BOOSTER_LENGTH } from '../../render/models/rocket';
 import { World } from '../../sim/World';
 import { patch } from '../../state/store';
+import { Boarding } from './Boarding';
 import { type Context, type Phase, type Script, aim, basis, lineAt, shake } from '../Phase';
 
 const SITE = { lat: 28.6, lon: -80.6 };
@@ -34,6 +35,8 @@ export class LaunchPhase implements Phase {
   private readonly site: LaunchSite = createLaunchSite();
   private readonly boosterPlume = new Plume(4.2, 150);
   private readonly shipPlume = new Plume(3.4, 110);
+  private readonly boarding: Boarding;
+  private aboard = false;
   private clock = 0;
   /** Seconds relative to liftoff; null until the captain says go. */
   private t: number | null = null;
@@ -43,7 +46,10 @@ export class LaunchPhase implements Phase {
   private readonly south = new Vector3();
   private readonly siteTurn = new Quaternion();
 
-  constructor(private readonly ctx: Context) {}
+  constructor(private readonly ctx: Context) {
+    this.boarding = new Boarding(ctx, ctx.models.rocket);
+    this.site.root.add(this.boarding.cast);
+  }
 
   enter(): void {
     const { engine, world, models: { rocket, smoke } } = this.ctx;
@@ -85,9 +91,25 @@ export class LaunchPhase implements Phase {
     this.siteTurn.copy(basis(this.east, this.up, this.south));
   }
 
+  /** Starts with the walk to the rocket. */
   launch(): void {
-    if (this.t === null) this.t = -COUNT;
-    patch({ phase: 'ascent', cinematic: true });
+    if (this.aboard || this.t !== null) return;
+    this.aboard = true;
+    this.boarding.begin();
+  }
+  private count(): void {
+    this.aboard = false;
+    this.boarding.unstrap();
+    this.ctx.engine.shot.aperture = 0;
+    this.t = -COUNT;
+    this.clock = Math.max(this.clock, 3);
+    patch({ phase: 'ascent', cinematic: true, actions: [], hint: null, visor: false, caption: null });
+  }
+  act(id: string): void { this.boarding.act(id); }
+  skip(): void {
+    if (this.aboard) this.boarding.skip();
+    else if (this.t === null) this.count();
+    else this.ctx.go('approach');
   }
 
   update(dt: number): void {
@@ -129,7 +151,13 @@ export class LaunchPhase implements Phase {
     shot.daylight = 1 - smoothstep(4, 70, altitude);
     shot.stars = smoothstep(25, 110, altitude) * 0.8 + 0.0;
     shot.exposure = lerp(0.92, 0.85, smoothstep(10, 100, altitude));
-    this.film(t, axis, radial, first);
+    this.breathe(t, dt);
+    if (this.aboard) {
+      this.boarding.update(dt, this.site.root.position, this.siteTurn);
+      if (this.boarding.finished) this.count();
+      return;
+    }
+    this.film(t, axis, radial, first, dt);
     shot.flash = 0.35 * Math.max(0, 1 - Math.abs(t - STAGING) / 0.35);
     shot.blackout = Math.max(smoothstep(END - 1.2, END, t), this.t === null ? 1 - smoothstep(0, 2, this.clock) : 0);
 
@@ -185,20 +213,30 @@ export class LaunchPhase implements Phase {
     }
   }
 
+  private riding = false;
+
+  /** Cold propellant makes the parked rocket steam. */
+  private breathe(t: number, dt: number): void {
+    if (t > -1.5 || Math.random() > dt * 34) return;
+    const a = Math.random() * 6.283, y = 8 + Math.random() * 74;
+    this.ctx.models.smoke.emit(new Vector3(Math.cos(a) * 4.5, y, Math.sin(a) * 4.5), new Vector3(1.6 + Math.cos(a) * 1.1, -1.7 - Math.random(), 0.9 + Math.sin(a) * 1.1), 5.5, 0.9, 1.5, 0, this.clock);
+  }
+
   /** The shot list. Offsets are metres in site axes: east, up, south. */
-  private film(t: number, axis: Vector3, radial: Vector3, power: number): void {
+  private film(t: number, axis: Vector3, radial: Vector3, power: number, dt: number): void {
     const { engine } = this.ctx;
     const pad = this.site.root.position;
     const at = (x: number, y: number, z: number) => pad.clone().add(new Vector3(x, y, z).applyQuaternion(this.siteTurn));
     const along = (d: number) => axis.clone().multiplyScalar(d);
     const side = this.south, up = this.up;
     let rattle = 0;
+    if (this.riding && t >= 31) { this.riding = false; this.boarding.unstrap(); }
 
     if (t < -5.5) {
       const a = 2.42 + this.clock * 0.012;
       aim(engine, at(Math.cos(a) * 265, 16 + this.clock * 0.25, Math.sin(a) * 265), at(0, 66, 0), up, 40);
     } else if (t < 1.6) {
-      aim(engine, at(-24, 2.5, 62), at(1, 17 + smoothstep(-1, 1.6, t) * 8, 0), up, 46);
+      aim(engine, at(-30, 9, 96), at(1, 21 + smoothstep(-1, 1.6, t) * 8, 0), up, 46);
       rattle = power * 0.006;
     } else if (t < 7) {
       const target = pad.clone().negate().add(along(34)).applyQuaternion(this.siteTurn.clone().invert());
@@ -210,6 +248,10 @@ export class LaunchPhase implements Phase {
     } else if (t < 22) {
       aim(engine, at(5200, 260, 7400), along(10 - (t - 14) * 4), up, 3.4);
       rattle = 0.00022;
+    } else if (t >= 25.5 && t < 31) {
+      this.riding = true;
+      this.boarding.strapped(dt, t - 25.5, 1);
+      return;
     } else if (t < 31) {
       const k = (t - 22) / 9;
       aim(engine, along(-60 + k * 30).addScaledVector(side, 120 - k * 20).addScaledVector(this.east, 70 - 40 * k), along(48), radial, 48);
@@ -236,6 +278,8 @@ export class LaunchPhase implements Phase {
     const { engine, models: { rocket } } = this.ctx;
     this.boosterPlume.root.removeFromParent();
     this.shipPlume.root.removeFromParent();
+    this.boarding.unstrap();
+    this.boarding.cabin.root.removeFromParent();
     engine.stage.hide(this.site.root as Group, rocket.root);
     Object.assign(engine.shot, { daylight: 0, flash: 0, stars: 1 });
     patch({ countdown: null, readings: [] });

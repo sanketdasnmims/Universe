@@ -1,4 +1,4 @@
-export type Kind = 'star' | 'planet' | 'moon' | 'station' | 'neutron_star' | 'black_hole' | 'nebula' | 'galaxy';
+export type Kind = 'star' | 'planet' | 'moon' | 'station' | 'neutron_star' | 'black_hole' | 'nebula' | 'galaxy' | 'wormhole';
 export type Triple = [number, number, number];
 
 /** Loose on purpose: each renderer reads the fields its kind defines in backend/catalog. */
@@ -43,4 +43,5 @@ export const KIND_LABEL: Record<Kind, string> = {
   black_hole: 'Black hole',
   nebula: 'Nebula',
   galaxy: 'Galaxy',
+  wormhole: 'Wormhole',
 };

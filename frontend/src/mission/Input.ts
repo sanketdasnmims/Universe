@@ -6,6 +6,7 @@ export class Input {
   private readonly keys = new Set<string>();
   private drag: { id: number; x: number; y: number; startX: number; startY: number; time: number } | null = null;
   private readonly look = { x: 0, y: 0 };
+  get dragging(): boolean { return this.drag !== null; }
   private wheel = 0;
   onKey: (code: string) => void = () => {};
   onTap: (x: number, y: number) => void = () => {};
@@ -50,6 +51,16 @@ export class Input {
   private axis(plus: string[], minus: string[]): number {
     return Number(plus.some((k) => this.keys.has(k))) - Number(minus.some((k) => this.keys.has(k)));
   }
+  held(...codes: string[]): boolean { return codes.some((c) => this.keys.has(c)); }
+  /** Walking or driving: x is right, y is ahead. */
+  get stride(): { x: number; y: number } {
+    if (this.pad) return this.pad;
+    return { x: this.axis(['KeyD'], ['KeyA']), y: this.axis(['KeyW', 'ArrowUp'], ['KeyS', 'ArrowDown']) };
+  }
+  /** Arrow keys turn the head for anyone not using a mouse. */
+  get turn(): number { return this.axis(['ArrowLeft'], ['ArrowRight']); }
+  /** On-screen stick for touch, in the same units as `stride`. */
+  pad: { x: number; y: number } | null = null;
   get throttle(): number { return this.axis(['KeyW'], ['KeyS']); }
   get steering(): Steering {
     // Holding the mouse away from where it went down keeps turning, like a stick.

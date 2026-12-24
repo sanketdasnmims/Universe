@@ -23,7 +23,7 @@ export interface Marker { id: string; name: string; detail: string; x: number; y
 
 const CAMERAS: CameraMode[] = ['chase', 'nose', 'orbit'];
 /** How far out each kind is worth a label, km. */
-const LABEL_RANGE: Partial<Record<Kind, number>> = { planet: 1.2e10, moon: 6e6, star: 1.5e14, black_hole: 1.5e14, neutron_star: 1.5e14, station: 3e4 };
+const LABEL_RANGE: Partial<Record<Kind, number>> = { planet: 1.2e10, moon: 6e6, star: 1.5e14, black_hole: 1.5e14, neutron_star: 1.5e14, station: 3e4, wormhole: 5e8 };
 
 /** Runs the show: owns the loop, the current phase, and every action the interface can take. */
 export class Mission {
@@ -51,7 +51,8 @@ export class Mission {
     this.ctx = {
       world, engine, audio: new AudioEngine(), input: new Input(canvas), ship: new Ship(world, start),
       models: { rocket: createRocket(), station: createStation(), starship: createStarship(), smoke: new Smoke() },
-      go: (name) => this.enter(name === 'approach' ? new StationPhase(this.ctx) : name === 'transfer' ? new TransferPhase(this.ctx) : new FlightPhase(this.ctx)),
+      go: (name) => this.enter(name === 'approach' ? new StationPhase(this.ctx) : name === 'transfer' ? new TransferPhase(this.ctx) : name === 'flight' ? new FlightPhase(this.ctx) : new LaunchPhase(this.ctx)),
+      enter: (phase) => this.enter(phase),
     };
     engine.onQualityDrop = (quality) => patch({ quality });
     this.ctx.input.onKey = (code) => this.key(code);
@@ -91,11 +92,15 @@ export class Mission {
   /** Ends the current scene early. */
   skip(): void {
     this.ctx.audio.start();
-    if (this.phase instanceof LaunchPhase) this.ctx.go('approach');
-    else if (this.phase instanceof StationPhase) this.ctx.go('transfer');
-    else if (this.phase instanceof TransferPhase) this.phase.finish();
+    this.phase.skip?.();
   }
-  board(): void { if (this.phase instanceof StationPhase) this.ctx.go('transfer'); }
+  /** Carries out one of the actions the current phase is offering. */
+  act(id: string): void {
+    this.ctx.audio.start();
+    this.phase.act?.(id);
+  }
+  /** Touch controls for walking and driving. */
+  steer(pad: { x: number; y: number } | null): void { this.ctx.input.pad = pad; }
   /** Straight to the helm of the Meridian. */
   takeHelm(): void {
     this.ctx.audio.start();
@@ -115,6 +120,8 @@ export class Mission {
   private key(code: string): void {
     if (code === 'KeyM') this.setMuted(!read().muted);
     if (code === 'KeyH') patch((s) => ({ hudHidden: !s.hudHidden }));
+    const action = read().actions.find((a) => a.key && code === `Key${a.key}`);
+    if (action) { this.act(action.id); return; }
     if (!(this.phase instanceof FlightPhase)) return;
     if (code === 'KeyC') this.cycleCamera();
     if (code === 'KeyN') patch((s) => ({ navOpen: !s.navOpen }));

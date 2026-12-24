@@ -61,6 +61,7 @@ function planet({ appearance: a }: BodyRecord): Recipe {
       uLava: { value: number(a, 'lava', 1) },
       uAir: { value: air ? new Vector4(...air.color, air.density) : new Vector4() },
       uAirHeight: { value: air?.height ?? 0.01 },
+      uMurk: { value: murk(a) },
       uRing: { value: rings ? new Vector4(rings.inner, rings.outer, rings.opacity, ['saturn', 'thin', 'vast'].indexOf(rings.style)) : new Vector4() },
       uRingColor: vec(rings?.color ?? [1, 1, 1]),
       uMap: map(a, 'map', true),
@@ -69,6 +70,11 @@ function planet({ appearance: a }: BodyRecord): Recipe {
       uHeightMap: map(a, 'height', false),
     },
   };
+}
+
+function murk(a: BodyRecord['appearance']): Vector4 {
+  const ground = a.ground as { haze?: [number, number, number]; dust?: number } | undefined;
+  return ground?.haze ? new Vector4(...ground.haze, ground.dust ?? 0) : new Vector4();
 }
 
 const star = ({ kind, appearance: a }: BodyRecord): Recipe => ({
@@ -92,7 +98,15 @@ const blackHole = ({ appearance: a }: BodyRecord): Recipe => ({
     uDisk: { value: new Vector4(number(a, 'disk', 1), number(a, 'disk_outer', 12), number(a, 'temperature', 5000), number(a, 'jets', 0)) },
     uSky: { value: null },
     uToWorld: { value: new Matrix3() },
+    uFall: { value: 0 },
   },
+});
+
+const wormhole = (): Recipe => ({
+  fragment: SHADERS.wormhole,
+  bound: 9,
+  defines: {},
+  uniforms: { uSky: { value: null }, uFar: { value: null }, uToWorld: { value: new Matrix3() }, uTurn: { value: new Matrix3() }, uDepth: { value: 1e3 } },
 });
 
 const nebula = ({ appearance: a }: BodyRecord): Recipe => {
@@ -122,7 +136,7 @@ const galaxy = ({ appearance: a }: BodyRecord): Recipe => {
 };
 
 const RECIPES: Partial<Record<BodyRecord['kind'], (record: BodyRecord) => Recipe>> = {
-  planet, moon: planet, star, neutron_star: star, black_hole: blackHole, nebula, galaxy,
+  planet, moon: planet, star, neutron_star: star, black_hole: blackHole, nebula, galaxy, wormhole,
 };
 
 /** Adding a new kind of object means one recipe here and one fragment shader. */

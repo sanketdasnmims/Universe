@@ -1,0 +1,18 @@
+# Fictional gates. Each pair links two places; `exit` names the other mouth and `faces` what it overlooks.
+# (The Saturn and Earth gates live in solar_system.yaml, the TRAPPIST-1 gate in stars.yaml.)
+systems:
+  - system: {id: gate-centre-sys, name: Galactic Centre Gate, ra: 266.4168, dec: -29.0078, distance_ly: 26670}
+    bodies:
+      - {id: gate-centre, name: Galactic Centre Gate, kind: wormhole, radius_km: 900, orbit: {a_km: 560000000, phase: 80, inclination: 9}, appearance: {exit: gate-saturn, faces: sagittarius-a}, description: "The far mouth of the Saturn Gate, forty-odd horizon radii from the Milky Way's central black hole.", facts: {Leads to: Saturn, Status: fiction}}
+  - system: {id: gate-orion-sys, name: Orion Gate, ra: 84.5, dec: -5.05, distance_ly: 1341}
+    bodies:
+      - {id: gate-orion, name: Orion Gate, kind: wormhole, radius_km: 900, appearance: {exit: gate-andromeda, faces: orion-nebula}, description: "Hangs at the edge of the Orion Nebula and opens beyond Andromeda.", facts: {Leads to: Andromeda, Status: fiction}}
+  - system: {id: gate-andromeda-sys, name: Andromeda Gate, ra: 13.6, dec: 39.3, distance_ly: 2560000}
+    bodies:
+      - {id: gate-andromeda, name: Andromeda Gate, kind: wormhole, radius_km: 900, appearance: {exit: gate-orion, faces: andromeda}, description: "Outside the Andromeda Galaxy, with a trillion stars laid out below.", facts: {Leads to: Orion Nebula, Status: fiction}}
+  - system: {id: gate-betelgeuse-sys, name: Betelgeuse Gate, ra: 88.793, dec: 7.407, distance_ly: 548}
+    bodies:
+      - {id: gate-betelgeuse, name: Betelgeuse Gate, kind: wormhole, radius_km: 900, orbit: {a_km: 2400000000, phase: 150}, appearance: {exit: gate-quasar, faces: betelgeuse-star}, description: "Close enough to Betelgeuse to watch it boil. It opens on a quasar.", facts: {Leads to: TON 618, Status: fiction}}
+  - system: {id: gate-quasar-sys, name: Quasar Gate, ra: 187.104, dec: 31.4771, distance_ly: 18200000000}
+    bodies:
+      - {id: gate-quasar, name: Quasar Gate, kind: wormhole, radius_km: 900, orbit: {a_km: 4600000000000, phase: 200, inclination: 8}, appearance: {exit: gate-betelgeuse, faces: ton-618}, description: "Eighteen billion light-years from home, beside one of the largest black holes known.", facts: {Leads to: Betelgeuse, Status: fiction}}

@@ -74,6 +74,8 @@ export class TransferPhase implements Phase {
 
   exit(): void { patch({ caption: null }); }
 
+  skip(): void { this.finish(); }
+
   /** Used when the player skips ahead: leaves the ship where the scene would have ended. */
   finish(): void { this.t = Math.max(this.t, END - 0.01); this.update(0.02); }
 }

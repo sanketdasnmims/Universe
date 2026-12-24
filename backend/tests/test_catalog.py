@@ -42,3 +42,10 @@ def test_duplicate_ids_are_rejected():
     data["bodies"].append(data["bodies"][0])
     with pytest.raises(ValueError, match="duplicate"):
         Catalog.model_validate(data)
+
+
+def test_wormholes_link_back_to_each_other():
+    gates = [b for b in get_catalog().bodies if b.kind == "wormhole"]
+    assert len(gates) == 8
+    for gate in gates:
+        assert body(gate.appearance["exit"]).appearance["exit"] == gate.id

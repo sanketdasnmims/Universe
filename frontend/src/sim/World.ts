@@ -98,7 +98,7 @@ export class World {
   nearestSolid(place: Place): { body: Body; altitude: number } {
     let nearest = this.bodies[0], altitude = Infinity;
     for (const body of this.bodies) {
-      if (body.kind === 'galaxy' || body.kind === 'nebula' || body.kind === 'station') continue;
+      if (body.kind === 'galaxy' || body.kind === 'nebula' || body.kind === 'station' || body.kind === 'wormhole') continue;
       const a = World.distance(place, body.place) - body.radius;
       if (a < altitude) { altitude = a; nearest = body; }
     }

@@ -18,7 +18,9 @@ export interface Context {
   input: Input;
   ship: Ship;
   models: { rocket: Rocket; station: Group; starship: Starship; smoke: Smoke };
-  go(phase: 'approach' | 'transfer' | 'flight'): void;
+  go(phase: 'boarding' | 'launch' | 'approach' | 'transfer' | 'flight'): void;
+  /** Hands over to a phase built by the caller, for scenes that need to know where they are. */
+  enter(phase: Phase): void;
 }
 
 /** One chapter of the mission. Add a chapter by writing a Phase and naming it in Mission. */
@@ -26,6 +28,10 @@ export interface Phase {
   enter(): void;
   update(dt: number): void;
   exit(): void;
+  /** Called when the player picks one of the store's actions. */
+  act?(id: string): void;
+  /** Jump to the end of a scene that plays by itself. */
+  skip?(): void;
 }
 
 /** Points the camera from metres around the stage origin. */

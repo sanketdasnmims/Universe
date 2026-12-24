@@ -56,6 +56,12 @@ export interface ViewInfo {
   place: Place;
   pixelAngle: number;
   time: number;
+  /** Lens glare from bright stars: less through a thick sky. */
+  glare: number;
+  /** 1 while the camera falls freely, 0 while it holds position. */
+  fall: number;
+  /** Camera's distance through a wormhole while flying it. */
+  throat: number | null;
   /** 0 near the Sun, 1 once the whole Milky Way should be drawn as an object. */
   outside: number;
 }
@@ -97,7 +103,10 @@ export class BodyLayer {
     const mesh = new Mesh(this.quad, made.material);
     mesh.frustumCulled = false;
     mesh.visible = false;
-    if (visual.body.kind === 'black_hole') mesh.layers.set(FOREGROUND_LAYER);
+    if (visual.body.kind === 'black_hole' || visual.body.kind === 'wormhole') mesh.layers.set(FOREGROUND_LAYER);
+    if (made.material.uniforms.uSky) made.material.uniforms.uSky.value = this.skies.here;
+    if (made.material.uniforms.uFar) made.material.uniforms.uFar.value = this.skies.far;
+    if (made.material.uniforms.uTurn) (made.material.uniforms.uTurn.value as Matrix3).copy(this.turn);
     visual.mesh = mesh;
     visual.bound = made.bound;
     this.scene.add(mesh);
@@ -106,6 +115,14 @@ export class BodyLayer {
     visual.ready = true;
     visual.loading = false;
   }
+
+  /** Keeps wormholes out of a photograph taken for a wormhole. */
+  hideGates(hidden: boolean): void {
+    for (const v of this.visuals) if (v.mesh && v.body.kind === 'wormhole') v.mesh.layers.set(hidden ? 31 : FOREGROUND_LAYER);
+  }
+
+  /** An object that something else is standing in for, such as the ground being walked on. */
+  hidden: Body | null = null;
 
   setQuality(quality: Quality): void {
     this.quality = quality;
@@ -116,13 +133,17 @@ export class BodyLayer {
     }
   }
 
-  setSky(texture: Texture): void {
-    for (const v of this.visuals) if (v.mesh && v.body.kind === 'black_hole') v.mesh.material.uniforms.uSky.value = texture;
+  private skies: { here: Texture | null; far: Texture | null } = { here: null, far: null };
+  private readonly turn = new Matrix3();
+  setSkies(here: Texture, far: Texture): void { this.skies = { here, far }; }
+  setTurn(turn: Matrix3): void {
+    this.turn.copy(turn);
+    for (const v of this.visuals) if (v.mesh?.material.uniforms.uTurn) (v.mesh.material.uniforms.uTurn.value as Matrix3).copy(turn);
   }
 
-  /** The black hole big enough on screen to need a lensed sky, if any. */
+  /** The black hole or wormhole big enough on screen to need a lensed sky, if any. */
   lens(): Visual | null {
-    return this.visuals.find((v) => v.body.kind === 'black_hole' && v.ready && v.size > 1.5) ?? null;
+    return this.visuals.find((v) => (v.body.kind === 'black_hole' || v.body.kind === 'wormhole') && v.ready && v.size > 1.5) ?? null;
   }
 
   update(view: ViewInfo): void {
@@ -140,8 +161,8 @@ export class BodyLayer {
       let fade = 1;
       if (body.id === 'milky-way') fade = view.outside;
       // Leave the inside of a solid body black rather than drawing nonsense during a warp.
-      const buried = v.distance < body.radius && body.kind !== 'galaxy' && body.kind !== 'nebula';
-      const visible = v.size * Math.min(v.bound, 4) > 1.2 && fade > 0.002 && !buried;
+      const buried = v.distance < body.radius * 0.998 && ['star', 'neutron_star', 'planet', 'moon'].includes(body.kind);
+      const visible = v.body !== this.hidden && v.size * Math.min(v.bound, 4) > 1.2 && fade > 0.002 && !buried;
       if (visible && !v.mesh) void this.build(v, view.camera);
       if (v.mesh) {
         v.mesh.visible = visible && v.ready;
@@ -152,6 +173,7 @@ export class BodyLayer {
       const direction = v.offset.clone().divideScalar(v.distance);
       position.setXYZ(i, direction.x, direction.y, direction.z);
       const glint = buried ? null : this.glint(v);
+      if (glint) glint.strength *= glint.flare > 0 ? view.glare : 1;
       if (glint) {
         color.setXYZW(i, glint.color.r, glint.color.g, glint.color.b, glint.strength);
         look.setXYZ(i, glint.size, glint.flare, glint.size * glint.size / 5);
@@ -177,6 +199,7 @@ export class BodyLayer {
       return { color: blackbody(temperatureOf(body)).lerp(new Color(1, 1, 1), 0.35), strength: (0.5 + strength * 3.5) * resolved, size: 5 + 14 * strength + 560 * flare ** 2, flare };
     }
     if (v.size > 1.2) return null;
+    if (body.kind === 'wormhole') return { color: new Color(0.7, 0.85, 1), strength: clamp(v.size * 400), size: 4, flare: 0 };
     if (body.kind === 'black_hole') {
       const light = Number(body.record.appearance.disk ?? 0) * clamp(v.size * 3000);
       return light > 0.05 ? { color: new Color(1, 0.8, 0.55), strength: Math.min(light, 1.2), size: 6, flare: 0 } : null;
@@ -196,6 +219,12 @@ export class BodyLayer {
     u.uInside.value = v.distance / body.radius < v.bound * 1.6;
     const axes = body.axes();
     (u.uToBody.value as Matrix3).copy(axes).transpose();
+    if (u.uFall) u.uFall.value = view.fall;
+    if (u.uDepth) {
+      const flying = view.throat !== null && v.distance < body.radius * 40;
+      u.uDepth.value = flying ? view.throat : 1e3;
+      if (flying) u.uInside.value = true;
+    }
     if (u.uToWorld) (u.uToWorld.value as Matrix3).copy(axes);
     u.uTime.value = view.time;
     u.uPixel.value = view.pixelAngle;

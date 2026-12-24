@@ -12,7 +12,7 @@ const R = 4.2;
 
 /** "Ascender": a two-stage steel launcher. Built along +y with the booster's engines at y = 0. */
 export function createRocket(): Rocket {
-  const skin = plating(3, 0.45);
+  const skin = plating(3, 0.3);
   const steel = new MeshStandardMaterial({ ...skin, color: 0xc9ccd2, metalness: 0.92, roughness: 0.42, bumpScale: 0.6 });
   const white = new MeshStandardMaterial({ ...skin, color: 0xe9e7e2, metalness: 0.1, roughness: 0.55, bumpScale: 0.5 });
   const dark = new MeshStandardMaterial({ ...skin, color: 0x23252b, metalness: 0.35, roughness: 0.7, bumpScale: 0.8 });

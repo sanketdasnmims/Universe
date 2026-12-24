@@ -108,33 +108,40 @@ export function plating(seed: number, contrast = 1) {
     c.fillRect(0, 0, size, size);
     const split = (x: number, y: number, w: number, h: number, depth: number): void => {
       const tone = random(), detail = random(), at = 0.35 + random() * 0.3, stop = random();
-      if (depth > 0 && (depth > 3 || stop > 0.22)) {
+      if (depth > 0 && (depth > 3 || stop > 0.4)) {
         if (w > h) { split(x, y, w * at, h, depth - 1); split(x + w * at, y, w * (1 - at), h, depth - 1); }
         else { split(x, y, w, h * at, depth - 1); split(x, y + h * at, w, h * (1 - at), depth - 1); }
         return;
       }
-      const level = kind === 'color' ? 240 - tone * 46 * contrast : kind === 'bump' ? 150 + tone * 40 : 120 + tone * 90;
+      const level = kind === 'color' ? 240 - tone * 46 * contrast : kind === 'bump' ? 150 + tone * 40 * contrast : 120 + tone * 90;
       c.fillStyle = `rgb(${level},${level},${level})`;
       c.fillRect(x, y, w, h);
-      c.strokeStyle = kind === 'color' ? `rgba(30,32,38,${0.35 * contrast})` : kind === 'bump' ? '#303030' : '#d8d8d8';
-      c.lineWidth = 2;
+      c.strokeStyle = kind === 'color' ? `rgba(30,32,38,${0.35 * contrast})` : kind === 'bump' ? `rgb(${160 - 100 * Math.min(contrast, 1)},${160 - 100 * Math.min(contrast, 1)},${160 - 100 * Math.min(contrast, 1)})` : '#d8d8d8';
+      c.lineWidth = 1.6;
       c.strokeRect(x, y, w, h);
       if (detail > 0.72 && w > 26 && h > 26) {
         c.fillStyle = kind === 'color' ? `rgba(70,74,84,${0.5 * contrast ** 2})` : kind === 'bump' ? '#e0e0e0' : '#606060';
         c.fillRect(x + w * 0.3, y + h * 0.3, w * 0.4, h * 0.25);
       }
     };
-    split(0, 0, size, size, 8);
+    split(0, 0, size, size, 6);
+    // Fine wear: scratches that catch the light, and streaks of grime.
+    for (let i = 0; i < 420; i++) {
+      const x = random() * size, y = random() * size, a = random() * 6.28, l = 6 + random() * 46;
+      c.strokeStyle = kind === 'rough' ? `rgba(30,30,30,${random() * 0.5 * contrast})` : `rgba(255,255,255,${random() * 0.1 * contrast})`;
+      c.lineWidth = 0.6;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+    }
     if (kind === 'color') {
       for (let i = 0; i < 240; i++) {
         const x = random() * size, y = random() * size;
-        c.fillStyle = `rgba(20,18,16,${random() * 0.05})`;
+        c.fillStyle = `rgba(20,18,16,${random() * 0.05 * (0.4 + contrast)})`;
         c.fillRect(x, y, 2 + random() * 5, 20 + random() * 90);
       }
     }
   };
   return {
-    map: canvasTexture(1024, paint('color'), seed, true),
+    map: canvasTexture(2048, paint('color'), seed, true),
     bumpMap: canvasTexture(1024, paint('bump'), seed, false),
     roughnessMap: canvasTexture(1024, paint('rough'), seed, false),
   };

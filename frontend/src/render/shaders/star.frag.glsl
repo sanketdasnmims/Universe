@@ -24,7 +24,11 @@ void main() {
     vec3 wobble = (noise4(p * 40.0 + uTime * 0.03).xyz - 0.5) * 0.9;
     float lanes = mix(0.45, cells(OCTAVE * p * 62.0 + wobble + flow * 2.0), show);
     float grain = mix(0.45, cells(OCTAVE * p * 23.0 + wobble * 0.7 + uTime * 0.01), smoothstep(0.03, 0.01, px));
-    float cells = 1.12 - 0.42 * lanes * lanes - 0.22 * grain;
+    // Close in, the big cells break into real granules a few hundred kilometres across.
+    float near = smoothstep(0.0032, 0.0009, px);
+    float tiny = near > 0.0 ? cells(OCTAVE * p * 260.0 + wobble * 2.0 + flow * 5.0) : 0.45;
+    lanes = mix(lanes, lanes * 0.45 + tiny * 0.55, near);
+    float cells = 1.08 - 0.3 * lanes * lanes - 0.2 * grain;
     float belt = exp(-pow((abs(n.z) - 0.32) / 0.2, 2.0));
     float mag = fbmLod(p * vec3(1.0, 1.0, 1.4) + 11.0 + flow * 0.05, 4.2, px, 8);
     float spot = smoothstep(0.66, 0.74, mag + 0.06 * belt * uActivity) * uActivity;
@@ -39,16 +43,21 @@ void main() {
   }
 
   // Corona: streamers combed outwards, plus prominence arcs hugging the limb.
-  if (alpha < 1.0 && b < -ray.start + 0.0) {
+  if (alpha < 1.0 && (b < -ray.start || uInside)) {
+    float outward = 0.0;
+    if (b > -ray.start) {
+      // Looking away from the star from inside its glow: what is left thins out with angle.
+      rim = length(ray.o); closest = ray.o; outward = b / rim;
+    }
     float h = max(rim - 1.0, 0.0);
     vec3 dir = closest / max(rim, 1e-4);
     float streamer = fbm(dir * 3.2 + uSeed + vec3(0.0, 0.0, uTime * 0.004), 5);
     float fine = fbm(dir * 14.0 + uSeed - uTime * 0.01, 4);
     float glow = exp(-h * 11.0) * 1.5 + pow(1.0 + h * 2.4, -5.5) * (0.25 + 1.6 * pow(streamer, 2.5) + 0.35 * fine);
-    glow *= smoothstep(3.8, 1.6, rim);
+    glow *= smoothstep(3.8, 1.6, rim) * (1.0 - 0.85 * smoothstep(0.0, 0.9, outward));
     vec3 q = dir * 9.0 + uSeed;
     float loops = fbm(q + vec3(h * 9.0) + noise4(q * 2.0).xyz * 0.7 - uTime * 0.012, 5);
-    float prom = smoothstep(0.58, 0.8, loops) * smoothstep(0.15, 0.0, h) * smoothstep(0.52, 0.62, noise(dir * 3.0 + uSeed + 5.0)) * uActivity;
+    float prom = (1.0 - smoothstep(0.0, 0.1, outward)) * smoothstep(0.58, 0.8, loops) * smoothstep(0.15, 0.0, h) * smoothstep(0.52, 0.62, noise(dir * 3.0 + uSeed + 5.0)) * uActivity;
     color += tint * glow * 0.9 + vec3(1.0, 0.25, 0.12) * tint * prom * 5.0;
     alpha = clamp(glow * 0.6 + prom, 0.0, 1.0);
   }

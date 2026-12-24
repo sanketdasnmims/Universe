@@ -1,6 +1,10 @@
-import { BufferAttribute, BufferGeometry, GLSL3, Group, Mesh, MeshStandardMaterial, ShaderMaterial, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, Color, DoubleSide, GLSL3, Group, InstancedMesh, Mesh, MeshStandardMaterial, Object3D, PlaneGeometry, ShaderMaterial, Vector3 } from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { seeded } from '../../core/math';
 import { EARTH_RADIUS_KM } from '../../core/units';
 import { NOISE_GLSL, noiseTexture } from '../shaders';
+import { surface } from '../assets';
+import { createAccessArm } from './accessArm';
 import { ModelBuilder, plating } from './ModelBuilder';
 
 export interface LaunchSite {
@@ -14,7 +18,9 @@ export interface LaunchSite {
 export function createLaunchSite(): LaunchSite {
   const plates = plating(9, 1);
   const smooth = plating(10, 0.25);
-  const concrete = new MeshStandardMaterial({ ...plates, color: 0x9b958b, roughness: 0.95, bumpScale: 0.6 });
+  const cast = surface('gravel', 'color').clone();
+  cast.repeat.set(7, 7);
+  const concrete = new MeshStandardMaterial({ map: cast, bumpMap: plates.bumpMap, bumpScale: 0.35, color: 0xd8d2c6, roughness: 0.94 });
   const steel = new MeshStandardMaterial({ color: 0x5b6068, metalness: 0.75, roughness: 0.5 });
   const red = new MeshStandardMaterial({ color: 0x8e2f22, metalness: 0.3, roughness: 0.6 });
   const tank = new MeshStandardMaterial({ ...smooth, color: 0xe4e4e0, metalness: 0.15, roughness: 0.45, bumpScale: 0.3 });
@@ -36,7 +42,7 @@ export function createLaunchSite(): LaunchSite {
   b.box([10, 5, 10], red, [-17, 130, 0]);
   b.truss([-17, 132, 0], [-17, 158, 0], 1.6, 9, 0.12, red);
   b.box([3.6, 126, 3.6], tank, [-22.5, 62, 0]);
-  for (const y of [38, 70]) b.truss([-13, y, 0], [-5, y, 0], 2.2, 4, 0.14, steel);
+  for (const y of [38, 66]) b.truss([-13, y, 0], [-5, y, 0], 2.2, 4, 0.14, steel);
   // Lightning masts, floodlights, tank farm, water tower.
   for (const [x, z] of [[-60, -62], [62, -62], [0, 78]]) {
     b.truss([x, -4, z], [x, 118, z], 3.4, 16, 0.16, steel);
@@ -49,16 +55,23 @@ export function createLaunchSite(): LaunchSite {
   }
   for (let i = 0; i < 6; i++) b.tube(4, 4, 26, tank, [-128 - (i % 2) * 11, 7, -50 + i * 18], [0, 0, 0], 32);
   b.ball(8, tank, [110, 46, 70]).tube(2.2, 1.4, 44, tank, [110, 18, 70]);
+  // Trucks, fences, light poles and a service road.
+  for (const [x, z, a] of [[-58, 34, 0.3], [-66, 40, 0.25], [52, -48, 1.8], [-150, 66, 0.05]]) {
+    b.box([7, 2.4, 2.4], tank, [x, -3.4, z], [0, a, 0]).box([2.2, 2, 2.3], red, [x + Math.cos(a) * 4.7, -3.7, z - Math.sin(a) * 4.7], [0, a, 0]);
+    for (const k of [-2.4, 0, 2.4, 4.8]) for (const s of [-1, 1]) b.tube(0.5, 0.5, 0.35, steel, [x + Math.cos(a) * k + Math.sin(a) * s * 1.15, -5.6, z - Math.sin(a) * k + Math.cos(a) * s * 1.15], [Math.PI / 2, 0, a], 16);
+  }
+  for (let i = 0; i < 26; i++) { b.beam([-170, -6.5, -140 + i * 11], [-170, -4, -140 + i * 11], 0.05, steel, 6); b.beam([-170 + i * 14, -6.5, 150], [-170 + i * 14, -4, 150], 0.05, steel, 6); }
+  for (const y of [-4.6, -5.6]) { b.beam([-170, y, -140], [-170, y, 150], 0.02, steel, 4); b.beam([-170, y, 150], [194, y, 150], 0.02, steel, 4); }
+  for (let i = 0; i < 9; i++) { b.beam([-200 - i * 42, -7, 74 + 120 * Math.sin((-200 - i * 42) / 900)], [-200 - i * 42, 3, 74 + 120 * Math.sin((-200 - i * 42) / 900)], 0.09, steel, 8); b.box([1.1, 0.12, 0.3], lamp, [-200 - i * 42, 3, 73.4 + 120 * Math.sin((-200 - i * 42) / 900)]); }
   b.box([60, 34, 40], tank, [-330, 10, 160]).box([26, 9, 16], concrete, [-250, -2, 120]);
   const structure = b.build();
 
-  const arm = new Group();
-  arm.add(new ModelBuilder(6).truss([0, 0, 0], [9.5, 0, 0], 3, 5, 0.18, steel).box([10, 0.3, 3], steel, [5, -1.5, 0]).build());
-  arm.position.set(-13, 92, 0);
+  const arm = createAccessArm();
 
   const ground = createGround();
+  const birds = createBirds();
   const root = new Group();
-  root.add(structure, arm, ground);
+  root.add(structure, arm, ground, shrubs(), birds.root);
   return {
     root, arm,
     update(sun, visible, flame, time) {
@@ -68,6 +81,8 @@ export function createLaunchSite(): LaunchSite {
       u.uFlame.value = flame;
       u.uTime.value = time;
       ground.visible = visible > 0.002;
+      birds.update(time);
+      birds.root.visible = visible > 0.95;
       structure.visible = arm.visible = visible > 0.4;
     },
   };
@@ -96,7 +111,7 @@ function createGround(): Mesh<BufferGeometry, ShaderMaterial> {
   geometry.setIndex(index);
   const mesh = new Mesh(geometry, new ShaderMaterial({
     glslVersion: GLSL3, transparent: true, side: 2,
-    uniforms: { uNoise: { value: noiseTexture() }, uSun: { value: new Vector3(0, 1, 0) }, uVisible: { value: 1 }, uFlame: { value: 0 }, uTime: { value: 0 }, uReach: { value: reach } },
+    uniforms: { uNoise: { value: noiseTexture() }, uSun: { value: new Vector3(0, 1, 0) }, uVisible: { value: 1 }, uFlame: { value: 0 }, uTime: { value: 0 }, uReach: { value: reach }, uGrit: { value: surface('gravel', 'color') } },
     vertexShader: /* glsl */ `
       precision highp float; out vec3 vGround; out vec3 vEye;
       void main() {
@@ -106,7 +121,7 @@ function createGround(): Mesh<BufferGeometry, ShaderMaterial> {
         gl_Position = projectionMatrix * viewMatrix * world;
       }`,
     fragmentShader: NOISE_GLSL + /* glsl */ `
-      uniform vec3 uSun; uniform float uVisible, uFlame, uTime, uReach;
+      uniform sampler2D uGrit; uniform vec3 uSun; uniform float uVisible, uFlame, uTime, uReach;
       in vec3 vGround; in vec3 vEye; out vec4 outColor;
       void main() {
         float dist = length(vEye);
@@ -123,6 +138,8 @@ function createGround(): Mesh<BufferGeometry, ShaderMaterial> {
         float scrub = fbmLod(q, 28.0, px / 1000.0, 7);
         vec3 land = mix(vec3(0.19, 0.17, 0.10), vec3(0.055, 0.085, 0.032), smoothstep(0.38, 0.62, n));
         land *= 0.45 + 1.1 * scrub;
+        vec3 grit = mix(texture(uGrit, p / 2.3).rgb, texture(uGrit, p / 17.0).rgb, 0.4 + 0.5 * smoothstep(20.0, 160.0, dist));
+        land *= mix(vec3(1.0), grit * 2.0, smoothstep(900.0, 200.0, dist));
         land = mix(land, vec3(0.44, 0.38, 0.29), beach * 0.9);
         float road = smoothstep(9.0, 6.0, abs(p.y - 60.0 - 120.0 * sin(p.x / 900.0))) * step(p.x, 0.0);
         land = mix(land, vec3(0.16, 0.155, 0.15), road * (1.0 - water));
@@ -149,4 +166,52 @@ function createGround(): Mesh<BufferGeometry, ShaderMaterial> {
   }));
   mesh.renderOrder = -10;
   return mesh;
+}
+
+/** Low coastal scrub, thinning out towards the pad. */
+function shrubs(): InstancedMesh {
+  const random = seeded(17);
+  const leaves = Array.from({ length: 26 }, () => {
+    const a = random() * 6.283, tilt = 0.3 + random() * 0.9, r = 0.25 + random() * 0.35;
+    return new PlaneGeometry(0.34, 0.8).rotateX(tilt - Math.PI / 2 + 0.9).translate(0, 0.3 + random() * 0.45, r).rotateY(a);
+  });
+  const mesh = new InstancedMesh(mergeGeometries(leaves), new MeshStandardMaterial({ color: 0x4d5a2c, roughness: 0.9, side: DoubleSide }), 5200);
+  const item = new Object3D(), tone = new Color();
+  for (let i = 0; i < mesh.count; i++) {
+    const a = random() * 6.283, r = 190 + 760 * random() ** 1.6;
+    item.position.set(Math.cos(a) * r, -7.35 - (r * r) / (2 * EARTH_RADIUS_KM * 1000), Math.sin(a) * r);
+    item.scale.setScalar(0.7 + random() * 2.2);
+    item.rotation.y = random() * 6.283;
+    item.updateMatrix();
+    mesh.setMatrixAt(i, item.matrix);
+    mesh.setColorAt(i, tone.setHSL(0.18 + random() * 0.1, 0.35, 0.35 + random() * 0.35));
+  }
+  mesh.receiveShadow = true;
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
+/** A loose flock crossing in front of the sunrise. */
+function createBirds(): { root: InstancedMesh; update(time: number): void } {
+  const wing = new BufferGeometry();
+  wing.setAttribute('position', new BufferAttribute(new Float32Array([0, 0, 0.12, 0, 0, -0.18, 0.75, 0.2, -0.1, 0, 0, 0.12, -0.75, 0.2, -0.1, 0, 0, -0.18]), 3));
+  wing.computeVertexNormals();
+  const root = new InstancedMesh(wing, new MeshStandardMaterial({ color: 0x1b1c20, roughness: 1, side: DoubleSide }), 38);
+  root.frustumCulled = false;
+  const random = seeded(5), birds = Array.from({ length: root.count }, () => [random(), random(), random(), random()]);
+  const item = new Object3D();
+  return {
+    root,
+    update(time) {
+      birds.forEach(([a, b, c, d], i) => {
+        const along = ((time * (7 + b) + a * 90) % 700) - 350;
+        item.position.set(120 + c * 90 + Math.sin(time * 0.2 + a * 6) * 12, 46 + b * 34 + Math.sin(time * 0.5 + d * 6) * 3, along);
+        item.rotation.set(0, 0.25 * Math.sin(time * 0.3 + d * 6), 0);
+        item.scale.set(1.1, 1 + Math.sin(time * (7 + d * 3) + a * 20) * 2.2, 1.1);
+        item.updateMatrix();
+        root.setMatrixAt(i, item.matrix);
+      });
+      root.instanceMatrix.needsUpdate = true;
+    },
+  };
 }

@@ -59,7 +59,8 @@ export class Smoke {
   private readonly motion: InstancedBufferAttribute; // velocity, lifetime
   private readonly shape: InstancedBufferAttribute; // start size, growth, heat, seed
   private next = 0;
-  constructor(private readonly count = 900) {
+  /** `tint` colours the cloud: rocket steam by default, or a world's own dust. */
+  constructor(private readonly count = 900, tint = new Vector3(0.86, 0.82, 0.78), floor = -7) {
     const geometry = new InstancedBufferGeometry();
     geometry.setAttribute('position', new PlaneGeometry(2, 2).getAttribute('position'));
     geometry.setIndex(new PlaneGeometry(2, 2).index);
@@ -75,11 +76,11 @@ export class Smoke {
     for (let i = 0; i < count; i++) this.place.setW(i, -1e6);
     this.root = new Mesh(geometry, new ShaderMaterial({
       glslVersion: GLSL3, transparent: true, depthWrite: false, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneMinusSrcAlphaFactor,
-      uniforms: { uNoise: { value: noiseTexture() }, uTime: { value: 0 }, uSun: { value: new Vector3(0, 1, 0) }, uFire: { value: new Vector3() }, uFlame: { value: 0 } },
+      uniforms: { uNoise: { value: noiseTexture() }, uTime: { value: 0 }, uSun: { value: new Vector3(0, 1, 0) }, uFire: { value: new Vector3() }, uFlame: { value: 0 }, uTint: { value: tint }, uFloor: { value: floor }, uLight: { value: new Vector3(1, 1, 1) } },
       vertexShader: /* glsl */ `
-        precision highp float;
+        precision highp float; uniform float uFloor;
         in vec4 aPlace, aMotion, aShape; uniform float uTime; uniform vec3 uFire;
-        out vec2 vP; out vec4 vLook; out float vFire;
+        out vec2 vP; out vec4 vLook; out float vFire, vNear;
         void main() {
           float age = uTime - aPlace.w, k = age / aMotion.w;
           vP = position.xy; vLook = vec4(k, aShape.zw, age);
@@ -87,25 +88,26 @@ export class Smoke {
           float drag = (1.0 - exp(-age * 0.55)) / 0.55;
           vec3 p = aPlace.xyz + aMotion.xyz * drag;
           float size = aShape.x + aShape.y * sqrt(age);
-          p.y = max(p.y, size * 0.35 - 7.0);
+          p.y = max(p.y, size * 0.35 + uFloor);
           vFire = 1.0 / (1.0 + pow(distance(p, uFire) / 55.0, 2.0));
           vec4 view = modelViewMatrix * vec4(p, 1.0);
+          vNear = smoothstep(size * 0.25, size * 1.6 + 6.0, -view.z);
           view.xy += position.xy * size;
           gl_Position = projectionMatrix * view;
         }`,
       fragmentShader: NOISE_GLSL + /* glsl */ `
-        uniform vec3 uSun; uniform float uFlame; in vec2 vP; in vec4 vLook; in float vFire; out vec4 outColor;
+        uniform vec3 uSun, uTint, uLight; uniform float uFlame; in vec2 vP; in vec4 vLook; in float vFire, vNear; out vec4 outColor;
         void main() {
           float r = length(vP);
           if (r > 1.0) discard;
           vec3 q = vec3(vP * 1.7, vLook.z * 50.0 + vLook.w * 0.12);
           vec3 w = noise4(q).xyz - 0.5;
           float n = fbm(q * 1.5 + w * 1.2, 5);
-          float a = smoothstep(1.0, 0.25, r + (n - 0.5) * 1.5) * pow(1.0 - vLook.x, 1.2) * smoothstep(0.0, 0.03, vLook.x) * smoothstep(1.0, 0.7, r) * 0.6;
+          float a = smoothstep(1.0, 0.25, r + (n - 0.5) * 1.5) * pow(1.0 - vLook.x, 1.2) * smoothstep(0.0, 0.03, vLook.x) * smoothstep(1.0, 0.7, r) * 0.6 * vNear;
           vec3 normal = normalize(vec3(vP + w.xy * 1.2, sqrt(max(1.0 - r * r, 0.05))));
           vec3 sun = normalize(mat3(viewMatrix) * uSun);
           float light = clamp(dot(normal, sun) * 0.55 + 0.45, 0.0, 1.0);
-          vec3 c = vec3(0.86, 0.82, 0.78) * (vec3(1.15, 0.86, 0.62) * light * light * (0.55 + 0.7 * n) + vec3(0.2, 0.26, 0.36));
+          vec3 c = uTint * uLight * (vec3(1.15, 0.86, 0.62) * light * light * (0.55 + 0.7 * n) + vec3(0.2, 0.26, 0.36));
           c += vec3(1.0, 0.42, 0.12) * vFire * vFire * uFlame * 1.1 * n;
           c += vec3(1.0, 0.4, 0.1) * vLook.y * exp(-vLook.w * 3.0) * 1.2;
           outColor = vec4(c * a, a);
@@ -123,7 +125,8 @@ export class Smoke {
     this.place.needsUpdate = this.motion.needsUpdate = this.shape.needsUpdate = true;
   }
   /** `sun` in world axes, `fire` in local space. */
-  update(sun: Vector3, fire: Vector3, flame: number, time: number): void {
+  update(sun: Vector3, fire: Vector3, flame: number, time: number, light?: Vector3): void {
+    if (light) (this.root.material.uniforms.uLight.value as Vector3).copy(light);
     const u = this.root.material.uniforms;
     u.uTime.value = time;
     (u.uSun.value as Vector3).copy(sun);

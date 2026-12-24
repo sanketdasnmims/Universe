@@ -14,7 +14,7 @@ export function Cinema({ mission }: { mission: Mission }) {
         <div className="docked">
           <h2>International Space Station</h2>
           <p>Crewed without a break since November 2000. It circles Earth every 92 minutes. Your next ship is waiting ahead of the forward port.</p>
-          <button className="primary" onClick={() => mission.board()}>Board the Meridian</button>
+          <button className="primary" onClick={() => mission.act('board')}>Board the Meridian</button>
         </div>
       ) : (
         <button className="skip" onClick={() => mission.skip()}>Skip scene</button>

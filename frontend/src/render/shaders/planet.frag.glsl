@@ -5,6 +5,7 @@ uniform vec3 uTint;
 uniform float uRelief, uCraters, uTurbulence, uBands, uCloudAmount, uLava;
 uniform vec4 uAir;         // scattering colour, density
 uniform float uAirHeight;
+uniform vec4 uMurk;        // colour and thickness of the haze seen from the ground
 uniform sampler2D uMap, uNight, uCloudMap, uHeightMap;
 uniform vec4 uRing;        // inner, outer, opacity, style (0 Saturn, 1 thin, 2 vast)
 uniform vec3 uRingColor;
@@ -58,6 +59,8 @@ float terrain(vec3 n, float px) {
 #endif
 }
 vec3 bumped(vec3 n, float h, float px, float strength) {
+  // Seen from just above the ground, map-scale relief would swamp the real horizon.
+  strength *= mix(0.03, 1.0, smoothstep(0.01, 0.4, length(uCenter) - 1.0));
   float e = max(px * 1.5, 2e-6);
   vec3 t = normalize(cross(n, abs(n.z) < 0.9 ? vec3(0, 0, 1) : vec3(1, 0, 0)));
   vec3 b = cross(n, t);
@@ -221,7 +224,7 @@ void main() {
     tSurface = hit.x;
     vec3 n = normalize(ray.o + ray.d * hit.x);
     float dist = hit.x - ray.start;
-    float px = max(dist * uPixel / sqrt(max(-dot(n, ray.d), 0.06)), 3e-7);
+    float px = max(dist * uPixel / max(-dot(n, ray.d), uInside ? 0.012 : 0.2), 3e-7);
     vec3 normal = n, albedo, glow = vec3(0.0);
     float gloss = 0.0;
 
@@ -317,6 +320,7 @@ void main() {
       color += sun * gloss * (1.0 - cover) * smoothstep(0.0, 0.1, facing) * (pow(nh, 260.0) * 2.6 + pow(nh, 36.0) * 0.4) * (0.12 + fresnel);
     }
     color += glow * (1.0 - 0.8 * cover);
+    color *= mix(0.5, 1.0, smoothstep(0.004, 0.08, length(uCenter) - 1.0));
     alpha = 1.0;
   }
 
@@ -368,6 +372,20 @@ void main() {
         alpha = alpha + (1.0 - alpha) * a;
       }
     }
+  }
+#endif
+#ifdef HAS_AIR
+  // Standing on the ground, dust and haze hide the sky: thickest along the horizon.
+  float sunk = smoothstep(0.03, 0.0005, length(uCenter) - 1.0) * uMurk.w;
+  if (sunk > 0.0) {
+    float up = max(dot(ray.d, normalize(ray.o)), 0.0);
+    float veil = 1.0 - exp(-sunk * 0.5 / (up + 0.09));
+    veil = mix(veil, 1.0, smoothstep(0.7, 1.0, uMurk.w) * smoothstep(0.004, 0.0005, length(uCenter) - 1.0));
+    vec3 tone = uSunColor / 1.75 * mix(vec3(1.0), uMurk.rgb, min(uMurk.w * 0.8, 0.7));
+    float toward = pow(max(dot(ray.d, uSun), 0.0), 8.0);
+    vec3 drift = uMurk.rgb * tone * (0.62 + 0.9 * toward) * (0.8 + 0.4 * noise(ray.d * 3.0 + uSeed)) * mix(1.0, 0.72, up);
+    color = mix(color, drift, veil);
+    alpha = alpha + (1.0 - alpha) * veil;
   }
 #endif
   outColor = vec4(color, alpha) * uFade;

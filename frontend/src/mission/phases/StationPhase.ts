@@ -1,7 +1,7 @@
 import { Group, Quaternion, Vector3 } from 'three';
 import { lerp, perpendicular, smoothstep } from '../../core/math';
 import { EARTH_RADIUS_KM } from '../../core/units';
-import { STATION_PORT } from '../../render/models/station';
+import { PORT_HEIGHT, STATION_PORT } from '../../render/models/station';
 import { World } from '../../sim/World';
 import { patch } from '../../state/store';
 import { type Context, type Phase, type Script, aim, basis, lineAt } from '../Phase';
@@ -16,7 +16,7 @@ const SCRIPT: Script = [
 ];
 
 /** Puts the station on a sunlit stretch of orbit; returns its world axes: forward, across, outward. */
-export function parkStation(ctx: Context): { forward: Vector3; across: Vector3; outward: Vector3 } {
+export function parkStation(ctx: Context): { forward: Vector3; across: Vector3; outward: Vector3; sunny: number } {
   const { world } = ctx;
   const earth = world.body('earth');
   const sun = World.between(earth.place, world.body('sun').place).normalize();
@@ -28,12 +28,14 @@ export function parkStation(ctx: Context): { forward: Vector3; across: Vector3; 
   earth.spin = Math.atan2(outward.dot(v), outward.dot(u)) - 0.62;
   const across = new Vector3().crossVectors(outward, forward);
   world.body('iss').place.local.copy(earth.place.local).addScaledVector(outward, EARTH_RADIUS_KM + 420);
-  return { forward, across, outward };
+  // Which side of the station the Sun is on, for cameras that want to see it lit.
+  return { forward, across, outward, sunny: across.dot(sun) > 0 ? 1 : -1 };
 }
 
 /** Rendezvous, docking, and a pause to take in the view. */
 export class StationPhase implements Phase {
   private t = 0;
+  private sunny = 1;
   private turn = new Quaternion();
   private readonly capsule = new Group();
   constructor(private readonly ctx: Context) {}
@@ -41,6 +43,7 @@ export class StationPhase implements Phase {
   enter(): void {
     const { engine, world, models: { rocket, station } } = this.ctx;
     const axes = parkStation(this.ctx);
+    this.sunny = axes.sunny;
     this.turn = basis(axes.forward, axes.across, axes.outward);
     const iss = world.body('iss');
     engine.stage.origin.frame = iss.place.frame;
@@ -64,22 +67,23 @@ export class StationPhase implements Phase {
     world.advance(dt);
     const gap = 240 * (1 - smoothstep(-6, DOCKED_AT, t)) ** 1.5;
     const local = (x: number, y: number, z: number) => new Vector3(x, y, z).applyQuaternion(this.turn);
-    this.capsule.position.copy(local(STATION_PORT + gap, 0, 0));
+    this.capsule.position.copy(local(STATION_PORT + gap, 0, PORT_HEIGHT));
+    const lit = (x: number, y: number, z: number) => local(x, -y * this.sunny, z);
     const up = local(0, 0, 1);
     const docked = t > DOCKED_AT + 2;
 
     if (t < 9.5) {
       const k = t / 9.5;
-      aim(engine, local(lerp(118, 92, k), lerp(-108, -92, k), lerp(46, 34, k)), local(16, 0, -6), up, 46);
+      aim(engine, lit(lerp(118, 92, k), lerp(-108, -92, k), lerp(46, 34, k)), local(16, 0, -6), up, 46);
     } else if (t < 18.5) {
-      aim(engine, local(STATION_PORT + gap + 84, 19, 21), local(0, 0, 2), up, 38);
+      aim(engine, lit(STATION_PORT + gap + 84, 17, 14), local(0, 0, -4), up, 38);
     } else if (t < DOCKED_AT + 2) {
       const k = (t - 18.5) / (DOCKED_AT - 16.5);
-      aim(engine, local(STATION_PORT + 13 - 5 * k, -31 + 6 * k, 9), local(STATION_PORT + 6 - 3 * k, 0, 0), up, 44);
+      aim(engine, lit(STATION_PORT + 13 - 5 * k, -29 + 8 * k, 4), local(STATION_PORT + 5 - 3 * k, 0, PORT_HEIGHT), up, 42);
     } else {
       const s = t - DOCKED_AT - 2;
       const a = -0.72 + s * 0.022;
-      aim(engine, local(12 + Math.cos(a) * 128, Math.sin(a) * 128, 46 + 6 * Math.sin(s * 0.05)), local(12, 0, -4), up, 44);
+      aim(engine, lit(12 + Math.cos(a) * 128, Math.sin(a) * 128, 46 + 6 * Math.sin(s * 0.05)), local(12, 0, -4), up, 44);
     }
     const { shot } = engine;
     shot.exposure = 0.85;
@@ -95,6 +99,9 @@ export class StationPhase implements Phase {
         : [{ label: 'Range', value: `${gap.toFixed(gap < 20 ? 1 : 0)} m` }, { label: 'Closing', value: `${Math.max(gap / 40, 0.05).toFixed(2)} m/s` }],
     });
   }
+
+  act(id: string): void { if (id === 'board') this.ctx.go('transfer'); }
+  skip(): void { this.ctx.go('transfer'); }
 
   exit(): void {
     this.ctx.engine.stage.hide(this.capsule);

@@ -66,6 +66,25 @@ canvas:active { cursor: grabbing; }
 .docked h2 { font-size: 44px; }
 .docked p { margin: 10px 0 20px; }
 
+/* Exploring */
+kbd { font: 500 13px Barlow, sans-serif; margin-left: 10px; padding: 1px 7px; border: 1px solid rgb(255 255 255 / 0.4); border-radius: 3px; }
+.actions-row { display: flex; flex-wrap: wrap; gap: 8px; pointer-events: auto; }
+.explorer { position: absolute; inset: 0; pointer-events: none; }
+.explorer button { pointer-events: auto; }
+.explorer-foot { position: absolute; left: 28px; right: 24px; bottom: 22px; display: grid; gap: 12px; justify-items: start; }
+.explorer-foot .actions-row button { min-height: 48px; }
+.sections { display: flex; flex-wrap: wrap; gap: 5px; }
+.sections button { min-height: 36px; padding: 0 12px; font-size: 15px; }
+.hint { color: var(--ink); font-size: 15px; }
+.room { position: absolute; left: 28px; top: 96px; max-width: 330px; animation: rise 0.7s both, leave 0.8s 9s both; }
+.room h2 { font-size: 40px; margin-bottom: 6px; }
+.explorer .caption { bottom: 190px; }
+.visor { position: absolute; inset: 0; background: radial-gradient(ellipse 62% 74% at 50% 47%, transparent 78%, rgb(4 5 7 / 0.55) 92%, #050608 100%); }
+.visor::after { content: ''; position: absolute; inset: 4% 9% 9%; border-radius: 50%; border-top: 2px solid rgb(255 255 255 / 0.10); border-left: 1px solid rgb(255 255 255 / 0.05); }
+.stick { display: none; position: absolute; right: 18px; bottom: 26px; width: 112px; height: 112px; border: 1px solid var(--line); border-radius: 50%; background: var(--glass); pointer-events: auto; touch-action: none; }
+.stick i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; border-radius: 50%; background: rgb(243 241 236 / 0.75); }
+@media (pointer: coarse) { .stick { display: block; } .explorer-foot { right: 146px; } .hint { display: none; } }
+
 /* Flight deck */
 .deck { position: absolute; inset: 0; pointer-events: none; }
 .deck button, .deck input, .deck article { pointer-events: auto; }
@@ -78,9 +97,10 @@ canvas:active { cursor: grabbing; }
 .presets button { min-height: 34px; padding: 0 10px; font-size: 14px; }
 .course { display: flex; gap: 8px; }
 .course button { min-height: 48px; white-space: nowrap; }
-.jump { display: grid; gap: 4px; width: min(420px, 100%); margin: 0 auto; text-align: center; }
-.jump b { font: 600 34px/1 var(--display); }
-.jump progress { width: 100%; height: 3px; appearance: none; border: 0; background: var(--line); }
+.jump { display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 6px 12px; width: min(460px, 100%); margin: 0 auto; }
+.jump b { font: 600 22px/1 var(--display); }
+.jump button { justify-self: center; min-height: 32px; font-size: 14px; pointer-events: auto; }
+.jump progress { grid-column: 1 / -1; grid-row: 1; width: 100%; height: 3px; appearance: none; border: 0; background: var(--line); }
 .jump progress::-webkit-progress-bar { background: var(--line); }
 .jump progress::-webkit-progress-value { background: var(--ink); }
 .jump progress::-moz-progress-bar { background: var(--ink); }
@@ -92,7 +112,11 @@ canvas:active { cursor: grabbing; }
 .story dl div { display: flex; justify-content: space-between; gap: 14px; border-top: 1px solid var(--line); padding-top: 3px; }
 .story dt { color: var(--quiet); }
 .story dd { text-align: right; }
-.story button { min-height: 34px; }
+.story .actions-row { margin: 4px 0 8px; flex-direction: column; align-items: flex-start; }
+.story .actions-row button { min-height: 42px; }
+.story .quiet { min-height: 32px; font-size: 14px; }
+.deck > .caption { bottom: 92px; }
+.caption { text-shadow: 0 0 14px rgb(0 0 0 / 0.85), 0 1px 3px rgb(0 0 0 / 0.9); }
 
 .help { position: absolute; right: 24px; top: 78px; padding: 14px 16px; background: var(--glass); border-radius: 4px; display: grid; gap: 5px; font-size: 15px; }
 .help div { display: grid; grid-template-columns: 124px 1fr; }
@@ -130,11 +154,13 @@ canvas:active { cursor: grabbing; }
 .fault h1 { font-size: 52px; }
 
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
 @media (max-width: 760px) {
   .readings { left: 16px; top: 14px; gap: 2px 20px; max-width: none; right: 16px; }
   .readings dd { font-size: 22px; }
   .tools { top: auto; bottom: 214px; right: 12px; }
+  .explorer .tools { top: 16px; bottom: auto; }
   .tools button { min-height: 36px; padding: 0 10px; font-size: 14px; }
   .helm { flex-direction: column; align-items: stretch; gap: 10px; left: 14px; right: 14px; bottom: 14px; }
   .throttle { flex: none; }
@@ -151,6 +177,7 @@ canvas:active { cursor: grabbing; }
   .app:has(.nav) :is(.throttle, .deck .readings, .story, .markers) { display: none; }
   .app:has(.nav) .course button:first-child { background: #15171b; }
 }
+@media (max-height: 720px) { .story dl { display: none; } .story h2 { font-size: 36px; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }

@@ -64,7 +64,17 @@ export class Ship {
     const eased = 10 ** (from + (to - from) * damp(target < this.speed ? 5 : 1.6, dt));
     this.speed = target <= 0.01 && eased < 0.02 ? 0 : Math.min(eased, limit);
     this.braking = limit < wanted;
-    this.place.local.addScaledVector(forward, this.speed * dt);
+    // At high speed one frame can span a planet: stop short of whatever is in the way.
+    let step = this.speed * dt;
+    for (const other of this.world.bodies) {
+      if (['galaxy', 'nebula', 'station', 'wormhole'].includes(other.kind)) continue;
+      const to = World.between(this.place, other.place);
+      const along = to.dot(forward);
+      if (along <= 0 || along > step + other.radius * 2) continue;
+      const miss2 = to.lengthSq() - along * along, clear = other.radius * 1.05;
+      if (miss2 < clear * clear) step = Math.min(step, Math.max(along - Math.sqrt(clear * clear - miss2), 0));
+    }
+    this.place.local.addScaledVector(forward, step);
     this.world.rebase(this.place);
   }
 }

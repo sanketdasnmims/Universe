@@ -5,7 +5,7 @@ from typing import Any, Literal
 from pydantic import BaseModel, Field, model_validator
 
 Vec3 = tuple[float, float, float]
-Kind = Literal["star", "planet", "moon", "station", "neutron_star", "black_hole", "nebula", "galaxy"]
+Kind = Literal["star", "planet", "moon", "station", "neutron_star", "black_hole", "nebula", "galaxy", "wormhole"]
 
 
 class StarSystem(BaseModel):
@@ -49,4 +49,7 @@ class Catalog(BaseModel):
                 raise ValueError(f"{body.id}: unknown system {body.system}")
             if body.parent and body.parent not in ids:
                 raise ValueError(f"{body.id}: unknown parent {body.parent}")
+            for link in ("exit", "faces"):
+                if link in body.appearance and body.appearance[link] not in ids:
+                    raise ValueError(f"{body.id}: unknown {link} {body.appearance[link]}")
         return self
