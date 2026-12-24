@@ -1,0 +1,20 @@
+systems:
+  - system: {id: orion, name: Orion Nebula, ra: 83.822, dec: -5.391, distance_ly: 1344}
+    bodies:
+      - {id: orion-nebula, name: Orion Nebula, kind: nebula, radius_ly: 12, appearance: {style: cloud, colors: [[1.0, 0.32, 0.42], [0.35, 0.62, 0.95], [1.0, 0.75, 0.6]], seed: 1, dust: 0.8}, description: "The nearest big stellar nursery, visible to the naked eye in Orion's sword.", facts: {Width: 24 light-years, Young stars: "~2,800"}}
+  - system: {id: crab, name: Crab Nebula, ra: 83.633, dec: 22.0145, distance_ly: 6500}
+    bodies:
+      - {id: crab-nebula, name: Crab Nebula, kind: nebula, radius_ly: 5.5, appearance: {style: remnant, colors: [[1.0, 0.42, 0.2], [0.3, 0.65, 1.0], [0.55, 0.95, 0.6]], seed: 3, dust: 0.2}, description: "Wreckage of a star whose explosion was recorded in 1054.", facts: {Expansion: "1,500 km/s", Age: ~970 years}}
+      - {id: crab-pulsar, name: Crab Pulsar, kind: neutron_star, radius_km: 10, appearance: {temperature: 45000, beams: 1.0, spin_hz: 0.9}, description: "The engine that lights the Crab. Its 30-per-second spin is slowed here so you can see it.", facts: {Real spin: 30 per second}}
+  - system: {id: eagle, name: Eagle Nebula, ra: 274.7, dec: -13.807, distance_ly: 5700}
+    bodies:
+      - {id: eagle-nebula, name: Pillars of Creation, kind: nebula, radius_ly: 5, appearance: {style: pillars, colors: [[0.95, 0.5, 0.25], [0.15, 0.5, 0.6], [1.0, 0.8, 0.55]], seed: 7, dust: 1.6}, description: "Columns of cold gas light-years tall, carved by young stars in the Eagle Nebula.", facts: {Height: ~4 light-years, Home: Messier 16}}
+  - system: {id: ring, name: Ring Nebula, ra: 283.396, dec: 33.029, distance_ly: 2570}
+    bodies:
+      - {id: ring-nebula, name: Ring Nebula, kind: nebula, radius_ly: 1.3, appearance: {style: shell, colors: [[0.95, 0.28, 0.15], [0.2, 0.6, 0.85], [0.6, 0.95, 0.6]], seed: 9, dust: 0.1}, description: "The last breath of a Sun-like star, seen down its axis.", facts: {Type: planetary nebula, Core: white dwarf}}
+  - system: {id: helix, name: Helix Nebula, ra: 337.411, dec: -20.837, distance_ly: 655}
+    bodies:
+      - {id: helix-nebula, name: Helix Nebula, kind: nebula, radius_ly: 1.6, appearance: {style: shell, colors: [[1.0, 0.36, 0.2], [0.15, 0.55, 0.75], [0.95, 0.75, 0.45]], seed: 13, dust: 0.1}, description: "The nearest bright planetary nebula, often called the Eye of God.", facts: {Distance: 655 light-years}}
+  - system: {id: carina, name: Carina Nebula, ra: 161.265, dec: -59.684, distance_ly: 8500}
+    bodies:
+      - {id: carina-nebula, name: Carina Nebula, kind: nebula, radius_ly: 60, appearance: {style: cloud, colors: [[0.95, 0.45, 0.3], [0.25, 0.55, 0.85], [1.0, 0.82, 0.5]], seed: 17, dust: 1.2}, description: "Four times the size of Orion, home to the unstable giant Eta Carinae.", facts: {Width: 120+ light-years mapped here}}

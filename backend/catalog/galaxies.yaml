@@ -1,0 +1,47 @@
+# inclination: 0 = face-on from Earth, 90 = edge-on. pa = position angle on the sky.
+systems:
+  - system: {id: milky-way-sys, name: Milky Way, ra: 266.4168, dec: -29.0078, distance_ly: 26670}
+    bodies:
+      - {id: milky-way, name: Milky Way, kind: galaxy, radius_ly: 52850, pole: [192.859, 27.128], appearance: {morphology: barred, arms: 4, pitch: 0.22, bulge: 0.8, bar: 0.24, dust: 0.9, seed: 1, core: [1.0, 0.78, 0.5], disk: [0.62, 0.75, 1.0]}, description: "Home: 100 to 400 billion stars in a barred spiral. No one has ever photographed it from here.", facts: {Diameter: "~105,000 light-years", Stars: 100–400 billion}}
+  - system: {id: lmc-sys, name: Large Magellanic Cloud, ra: 80.894, dec: -69.756, distance_ly: 163000}
+    bodies:
+      - {id: lmc, name: Large Magellanic Cloud, kind: galaxy, radius_ly: 16000, inclination: 35, pa: 122, appearance: {morphology: irregular, arms: 1, pitch: 0.35, bulge: 0.15, bar: 0.4, dust: 0.3, seed: 5, core: [1.0, 0.85, 0.7], disk: [0.65, 0.78, 1.0]}, description: "A satellite galaxy that hosts the Tarantula, the fiercest star factory nearby.", facts: {Stars: ~20 billion}}
+  - system: {id: smc-sys, name: Small Magellanic Cloud, ra: 13.187, dec: -72.829, distance_ly: 203000}
+    bodies:
+      - {id: smc, name: Small Magellanic Cloud, kind: galaxy, radius_ly: 9400, inclination: 60, pa: 45, appearance: {morphology: irregular, arms: 1, pitch: 0.5, bulge: 0.1, bar: 0.3, dust: 0.2, seed: 6, core: [0.95, 0.85, 0.8], disk: [0.6, 0.76, 1.0]}, description: "A dwarf galaxy being pulled apart by its neighbours.", facts: {Stars: ~3 billion}}
+  - system: {id: andromeda-sys, name: Andromeda, ra: 10.6847, dec: 41.269, distance_ly: 2537000}
+    bodies:
+      - {id: andromeda, name: Andromeda Galaxy, kind: galaxy, radius_ly: 76000, inclination: 77, pa: 35, appearance: {morphology: spiral, arms: 2, pitch: 0.14, bulge: 1.0, bar: 0, dust: 1.1, seed: 2, core: [1.0, 0.82, 0.58], disk: [0.6, 0.72, 1.0]}, description: "The nearest large galaxy, and one that may merge with ours billions of years from now.", facts: {Diameter: "~152,000 light-years", Stars: ~1 trillion}}
+  - system: {id: triangulum-sys, name: Triangulum, ra: 23.462, dec: 30.66, distance_ly: 2730000}
+    bodies:
+      - {id: triangulum, name: Triangulum Galaxy, kind: galaxy, radius_ly: 30000, inclination: 54, pa: 23, appearance: {morphology: spiral, arms: 2, pitch: 0.4, bulge: 0.2, bar: 0, dust: 0.5, seed: 3, core: [1.0, 0.88, 0.7], disk: [0.55, 0.72, 1.0]}, description: "Third largest in the Local Group and rich in pink star-forming clouds.", facts: {Stars: ~40 billion}}
+  - system: {id: m82-sys, name: Messier 82, ra: 148.968, dec: 69.68, distance_ly: 11900000}
+    bodies:
+      - {id: m82, name: Cigar Galaxy, kind: galaxy, radius_ly: 20000, inclination: 80, pa: 65, appearance: {morphology: irregular, arms: 2, pitch: 0.3, bulge: 0.5, bar: 0.2, dust: 1.6, seed: 12, core: [1.0, 0.6, 0.4], disk: [0.8, 0.8, 1.0]}, description: "A starburst galaxy making stars ten times faster than the Milky Way.", facts: {Name: Messier 82}}
+  - system: {id: cen-a-sys, name: Centaurus A, ra: 201.365, dec: -43.019, distance_ly: 12400000}
+    bodies:
+      - {id: centaurus-a, name: Centaurus A, kind: galaxy, radius_ly: 45000, inclination: 75, pa: 125, appearance: {morphology: lenticular, view_height: 0.2, arms: 0, pitch: 0.2, bulge: 2.0, bar: 0, dust: 2.2, seed: 15, core: [1.0, 0.86, 0.64], disk: [0.85, 0.8, 0.85]}, description: "An elliptical galaxy with a warped dust belt: the remains of a spiral it swallowed.", facts: {Name: NGC 5128}}
+  - system: {id: m101-sys, name: Messier 101, ra: 210.802, dec: 54.349, distance_ly: 20900000}
+    bodies:
+      - {id: m101, name: Pinwheel Galaxy, kind: galaxy, radius_ly: 85000, inclination: 18, pa: 39, appearance: {morphology: spiral, arms: 5, pitch: 0.36, bulge: 0.25, bar: 0, dust: 0.5, seed: 4, core: [1.0, 0.86, 0.62], disk: [0.5, 0.7, 1.0]}, description: "A vast face-on spiral with lopsided arms.", facts: {Diameter: "~170,000 light-years"}}
+  - system: {id: m51-sys, name: Messier 51, ra: 202.47, dec: 47.195, distance_ly: 28000000}
+    bodies:
+      - {id: whirlpool, name: Whirlpool Galaxy, kind: galaxy, radius_ly: 38000, inclination: 22, pa: 172, appearance: {morphology: spiral, arms: 2, pitch: 0.36, bulge: 0.5, bar: 0, dust: 1.3, seed: 8, core: [1.0, 0.8, 0.55], disk: [0.55, 0.7, 1.0]}, description: "The first galaxy recognised as a spiral, its arms stirred up by a passing companion.", facts: {Name: Messier 51}}
+  - system: {id: m104-sys, name: Messier 104, ra: 189.998, dec: -11.623, distance_ly: 31100000}
+    bodies:
+      - {id: sombrero, name: Sombrero Galaxy, kind: galaxy, radius_ly: 47000, inclination: 84, pa: 90, appearance: {morphology: lenticular, view_height: 0.13, arms: 0, pitch: 0.1, bulge: 1.6, bar: 0, dust: 1.8, seed: 10, core: [1.0, 0.87, 0.68], disk: [0.9, 0.85, 0.85]}, description: "A brilliant bulge ringed by a sharp lane of dust.", facts: {Central black hole: ~1 billion Suns}}
+  - system: {id: m87-sys, name: Messier 87, ra: 187.7059, dec: 12.3911, distance_ly: 53490000}
+    bodies:
+      - {id: m87, name: Messier 87, kind: galaxy, radius_ly: 66000, inclination: 20, pa: 160, appearance: {morphology: elliptical, arms: 0, pitch: 0.2, bulge: 3.0, bar: 0, dust: 0, seed: 16, core: [1.0, 0.84, 0.6], disk: [1.0, 0.86, 0.68]}, description: "A giant elliptical at the heart of the Virgo Cluster, holding trillions of stars.", facts: {Globular clusters: "~12,000"}}
+  - system: {id: ngc1300-sys, name: NGC 1300, ra: 49.921, dec: -19.411, distance_ly: 61000000}
+    bodies:
+      - {id: ngc1300, name: NGC 1300, kind: galaxy, radius_ly: 55000, inclination: 35, pa: 106, appearance: {morphology: barred, arms: 2, pitch: 0.24, bulge: 0.5, bar: 0.42, dust: 1.0, seed: 18, core: [1.0, 0.8, 0.55], disk: [0.55, 0.7, 1.0]}, description: "The textbook barred spiral.", facts: {Bar: "3,300 light-year inner spiral"}}
+  - system: {id: cartwheel-sys, name: Cartwheel, ra: 9.421, dec: -33.716, distance_ly: 489000000}
+    bodies:
+      - {id: cartwheel, name: Cartwheel Galaxy, kind: galaxy, radius_ly: 72000, inclination: 45, pa: 110, appearance: {morphology: ring, arms: 7, pitch: 0.8, bulge: 0.5, bar: 0, dust: 0.4, seed: 20, core: [1.0, 0.75, 0.45], disk: [0.5, 0.65, 1.0]}, description: "A smaller galaxy punched straight through, leaving an expanding ring of new stars.", facts: {Cause: head-on collision}}
+  - system: {id: ic1101-sys, name: IC 1101, ra: 227.734, dec: 5.745, distance_ly: 1045000000}
+    bodies:
+      - {id: ic1101, name: IC 1101, kind: galaxy, radius_ly: 275000, inclination: 30, pa: 20, appearance: {morphology: elliptical, arms: 0, pitch: 0.2, bulge: 3.0, bar: 0, dust: 0, seed: 22, core: [1.0, 0.82, 0.56], disk: [1.0, 0.84, 0.64]}, description: "One of the largest galaxies known, built from countless mergers.", facts: {Halo: millions of light-years}}
+  - system: {id: jades-sys, name: JADES-GS-z14-0, ra: 53.083, dec: -27.856, distance_ly: 33800000000}
+    bodies:
+      - {id: jades, name: JADES-GS-z14-0, kind: galaxy, radius_ly: 850, inclination: 40, pa: 10, appearance: {morphology: irregular, arms: 1, pitch: 0.5, bulge: 0.6, bar: 0.2, dust: 0.2, seed: 24, core: [0.8, 0.88, 1.0], disk: [0.55, 0.7, 1.0]}, description: "One of the most distant galaxies known. We see it as it was about 290 million years after the Big Bang.", facts: {Redshift: ~14.2, Appearance: artist's impression}}

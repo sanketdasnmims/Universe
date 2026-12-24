@@ -1,0 +1,54 @@
+# Other stars and their planets. a_au is the orbital distance.
+systems:
+  - system: {id: alpha-centauri, name: Alpha Centauri, ra: 219.9, dec: -60.83, distance_ly: 4.344}
+    bodies:
+      - {id: alpha-cen-a, name: Alpha Centauri A, kind: star, radius_km: 851000, appearance: {temperature: 5790, activity: 0.5}, description: "The nearest Sun-like star, paired with a smaller orange companion.", facts: {Type: G2V, Distance: 4.34 light-years}}
+      - {id: alpha-cen-b, name: Alpha Centauri B, kind: star, radius_km: 600000, orbit: {a_au: 23, phase: 70}, appearance: {temperature: 5260, activity: 0.5}, description: "The orange partner, on an 80-year orbit.", facts: {Type: K1V}}
+  - system: {id: proxima, name: Proxima Centauri, ra: 217.43, dec: -62.68, distance_ly: 4.246}
+    bodies:
+      - {id: proxima-star, name: Proxima Centauri, kind: star, radius_km: 107280, appearance: {temperature: 2990, activity: 1.0}, description: "The closest star to the Sun: a small, flaring red dwarf.", facts: {Type: M5.5Ve, Distance: 4.25 light-years}}
+      - {id: proxima-b, name: Proxima b, kind: planet, radius_km: 6900, orbit: {a_au: 0.0486, phase: 40}, day_hours: 268, appearance: {style: ocean, colors: [[0.05, 0.13, 0.2], [0.36, 0.25, 0.18], [0.85, 0.85, 0.86]], seed: 31, relief: 1.0, clouds_amount: 0.5, atmosphere: {color: [0.35, 0.5, 0.9], density: 0.9, height: 0.013}}, description: "The nearest known planet beyond the Solar System, in its star's habitable zone.", facts: {Mass: ~1.1 Earths, Year: 11.2 days, Appearance: artist's impression}}
+  - system: {id: sirius, name: Sirius, ra: 101.287, dec: -16.716, distance_ly: 8.6}
+    bodies:
+      - {id: sirius-a, name: Sirius A, kind: star, radius_km: 1192000, appearance: {temperature: 9940, activity: 0.2}, description: "The brightest star in our night sky.", facts: {Type: A1V, Luminosity: 25 Suns}}
+      - {id: sirius-b, name: Sirius B, kind: star, radius_km: 5850, orbit: {a_au: 20, phase: 200}, appearance: {temperature: 25000, activity: 0.0}, description: "A white dwarf: the Sun's mass packed into the size of Earth.", facts: {Type: white dwarf, Density: tonnes per teaspoon}}
+  - system: {id: vega, name: Vega, ra: 279.235, dec: 38.784, distance_ly: 25.04}
+    bodies:
+      - {id: vega-star, name: Vega, kind: star, radius_km: 1740000, appearance: {temperature: 9600, activity: 0.2}, description: "It spins so fast that it bulges at the equator.", facts: {Type: A0V, Rotation: 16 hours}}
+  - system: {id: trappist-1, name: TRAPPIST-1, ra: 346.622, dec: -5.041, distance_ly: 40.7}
+    bodies:
+      - {id: trappist-star, name: TRAPPIST-1, kind: star, radius_km: 82900, appearance: {temperature: 2566, activity: 0.9}, description: "An ultracool dwarf barely larger than Jupiter with seven rocky planets.", facts: {Type: M8V, Planets: "7"}}
+      - {id: trappist-1b, name: TRAPPIST-1 b, kind: planet, radius_km: 7110, orbit: {a_au: 0.01154, phase: 10}, day_hours: 36, appearance: {style: lava, colors: [[0.06, 0.05, 0.05], [0.16, 0.12, 0.1], [1.0, 0.32, 0.06]], seed: 41, relief: 1.2}, description: "The innermost of the seven, scorched and apparently airless.", facts: {Year: 1.5 days, Appearance: artist's impression}}
+      - {id: trappist-1e, name: TRAPPIST-1 e, kind: planet, radius_km: 5860, orbit: {a_au: 0.02925, phase: 130}, day_hours: 146, appearance: {style: ocean, colors: [[0.03, 0.12, 0.22], [0.3, 0.27, 0.18], [0.9, 0.92, 0.95]], seed: 44, relief: 1.0, clouds_amount: 0.6, atmosphere: {color: [0.3, 0.5, 1.0], density: 1.0, height: 0.013}}, description: "Among the best candidates for liquid water beyond the Solar System.", facts: {Year: 6.1 days, Radius: 0.92 Earths, Appearance: artist's impression}}
+      - {id: trappist-1f, name: TRAPPIST-1 f, kind: planet, radius_km: 6660, orbit: {a_au: 0.03849, phase: 250}, day_hours: 221, appearance: {style: ice, colors: [[0.7, 0.78, 0.84], [0.42, 0.56, 0.68], [0.98, 0.99, 1]], seed: 46, relief: 0.8, atmosphere: {color: [0.45, 0.65, 0.95], density: 0.5, height: 0.012}}, description: "Possibly a frozen, water-rich world.", facts: {Year: 9.2 days, Appearance: artist's impression}}
+  - system: {id: cancri-55, name: 55 Cancri, ra: 133.149, dec: 28.331, distance_ly: 41.06}
+    bodies:
+      - {id: cancri-star, name: 55 Cancri A, kind: star, radius_km: 656000, appearance: {temperature: 5172, activity: 0.4}, description: "A Sun-like star with five known planets.", facts: {Type: K0IV-V}}
+      - {id: cancri-e, name: 55 Cancri e, kind: planet, radius_km: 11950, orbit: {a_au: 0.01544, phase: 80}, day_hours: 17.7, appearance: {style: lava, colors: [[0.05, 0.035, 0.03], [0.14, 0.08, 0.06], [1.0, 0.42, 0.08]], seed: 52, relief: 1.0, lava: 1.5, atmosphere: {color: [1.0, 0.45, 0.2], density: 0.35, height: 0.015}}, description: "A lava world whose year lasts less than 18 hours.", facts: {Dayside: "~2,000 °C", Year: 17.7 hours, Appearance: artist's impression}}
+  - system: {id: hd-189733, name: HD 189733, ra: 300.182, dec: 22.711, distance_ly: 64.5}
+    bodies:
+      - {id: hd189733-star, name: HD 189733 A, kind: star, radius_km: 543000, appearance: {temperature: 5050, activity: 0.8}, description: "An active orange dwarf.", facts: {Type: K2V}}
+      - {id: hd189733-b, name: HD 189733 b, kind: planet, radius_km: 81000, orbit: {a_au: 0.031, phase: 300}, day_hours: 53, appearance: {style: gas, colors: [[0.08, 0.2, 0.62], [0.03, 0.09, 0.36], [0.5, 0.68, 1.0]], seed: 55, turbulence: 0.9, bands: 6, atmosphere: {color: [0.15, 0.4, 1.0], density: 1.0, height: 0.02}}, description: "A cobalt giant where glass rain may blow sideways at several times the speed of sound.", facts: {Winds: "~8,700 km/h", Year: 2.2 days}}
+  - system: {id: k2-18, name: K2-18, ra: 172.56, dec: 7.588, distance_ly: 124}
+    bodies:
+      - {id: k2-18-star, name: K2-18, kind: star, radius_km: 310000, appearance: {temperature: 3457, activity: 0.6}, description: "A cool red dwarf in Leo.", facts: {Type: M2.5V}}
+      - {id: k2-18b, name: K2-18 b, kind: planet, radius_km: 16630, orbit: {a_au: 0.1429, phase: 170}, day_hours: 790, appearance: {style: cloudy, colors: [[0.5, 0.68, 0.8], [0.26, 0.45, 0.62], [0.9, 0.95, 0.98]], seed: 58, atmosphere: {color: [0.35, 0.65, 1.0], density: 1.2, height: 0.02}}, description: "A sub-Neptune with methane and carbon dioxide in its air. What lies below is still debated.", facts: {Mass: 8.6 Earths, Year: 33 days, Appearance: artist's impression}}
+  - system: {id: j1407, name: V1400 Centauri, ra: 211.96, dec: -39.76, distance_ly: 451}
+    bodies:
+      - {id: j1407-star, name: V1400 Centauri, kind: star, radius_km: 660000, appearance: {temperature: 4500, activity: 0.8}, description: "A young star that something enormous once eclipsed for 56 days.", facts: {Age: 16 million years}}
+      - {id: j1407b, name: J1407b, kind: planet, radius_km: 74000, orbit: {a_au: 5, phase: 30}, day_hours: 12, appearance: {style: gas, colors: [[0.62, 0.42, 0.3], [0.4, 0.24, 0.18], [0.85, 0.68, 0.5]], seed: 61, turbulence: 0.6, bands: 8, atmosphere: {color: [0.8, 0.5, 0.35], density: 0.5, height: 0.01}, rings: {inner: 1.4, outer: 5.0, color: [0.8, 0.62, 0.48], style: vast, opacity: 0.9}}, description: "A proposed object with a ring system about 200 times wider than Saturn's. The rings are drawn smaller here so they fit in view.", facts: {Status: unconfirmed, Appearance: artist's impression}}
+  - system: {id: betelgeuse, name: Betelgeuse, ra: 88.793, dec: 7.407, distance_ly: 548}
+    bodies:
+      - {id: betelgeuse-star, name: Betelgeuse, kind: star, radius_km: 531000000, appearance: {temperature: 3600, activity: 1.0, convection: 1.0}, description: "A dying red supergiant. In the Sun's place it would swallow Mars.", facts: {Radius: ~760 Suns, Fate: supernova}}
+  - system: {id: rigel, name: Rigel, ra: 78.634, dec: -8.202, distance_ly: 863}
+    bodies:
+      - {id: rigel-star, name: Rigel, kind: star, radius_km: 54900000, appearance: {temperature: 12100, activity: 0.3}, description: "A blue supergiant that outshines the Sun more than 60,000 times.", facts: {Type: B8Ia}}
+  - system: {id: vy-cma, name: VY Canis Majoris, ra: 110.743, dec: -25.768, distance_ly: 3820}
+    bodies:
+      - {id: vy-cma-star, name: VY Canis Majoris, kind: star, radius_km: 988000000, appearance: {temperature: 3490, activity: 1.0, convection: 1.0}, description: "One of the largest stars known, shedding its outer layers into space.", facts: {Radius: ~1420 Suns}}
+  - system: {id: vela, name: Vela Pulsar, ra: 128.836, dec: -45.176, distance_ly: 936}
+    bodies:
+      - {id: vela-pulsar, name: Vela Pulsar, kind: neutron_star, radius_km: 11, appearance: {temperature: 40000, beams: 1.0, spin_hz: 0.6}, description: "A city-sized stellar core spinning 11 times a second. Its spin is slowed here so you can see the beams.", facts: {Diameter: ~20 km, Real spin: 11.2 per second}}
+  - system: {id: sgr-1806, name: SGR 1806-20, ra: 272.164, dec: -20.411, distance_ly: 42000}
+    bodies:
+      - {id: magnetar, name: SGR 1806-20, kind: neutron_star, radius_km: 10, appearance: {temperature: 60000, beams: 0.35, spin_hz: 0.13, field: 1.0}, description: "A magnetar. In 2004 its flare disturbed Earth's upper atmosphere from across the galaxy.", facts: {Magnetic field: a quadrillion times Earth's}}

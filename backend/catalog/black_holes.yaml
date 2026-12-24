@@ -1,0 +1,19 @@
+# radius_km is the Schwarzschild radius: 2.953 km per solar mass.
+systems:
+  - system: {id: sgr-a, name: Galactic Centre, ra: 266.4168, dec: -29.0078, distance_ly: 26670}
+    bodies:
+      - {id: sagittarius-a, name: Sagittarius A*, kind: black_hole, radius_km: 12700000, appearance: {disk: 0.75, disk_outer: 11, temperature: 5200, jets: 0}, description: "The supermassive black hole at the heart of the Milky Way, imaged in 2022.", facts: {Mass: 4.3 million Suns, Horizon: 25 million km across}}
+  - system: {id: m87-core, name: Messier 87 Core, ra: 187.7059, dec: 12.3911, distance_ly: 53490000}
+    bodies:
+      - {id: m87-star, name: M87*, kind: black_hole, radius_km: 19200000000, appearance: {disk: 1.2, disk_outer: 14, temperature: 4800, jets: 1.0}, description: "The first black hole ever photographed. Its jet runs thousands of light-years.", facts: {Mass: 6.5 billion Suns, Horizon: larger than the orbit of Pluto}}
+  - system: {id: ton-618-sys, name: TON 618, ra: 187.104, dec: 31.4771, distance_ly: 18200000000}
+    bodies:
+      - {id: ton-618, name: TON 618, kind: black_hole, radius_km: 118000000000, appearance: {disk: 0.85, disk_outer: 16, temperature: 6800, jets: 0.6}, description: "Among the most massive black holes known, blazing as a quasar brighter than 100 trillion Suns.", facts: {Mass: ~40 billion Suns, Horizon: "~1,600 AU across"}}
+  - system: {id: cygnus-x1-sys, name: Cygnus X-1, ra: 299.59, dec: 35.2016, distance_ly: 7240}
+    bodies:
+      - {id: cygnus-x1, name: Cygnus X-1, kind: black_hole, radius_km: 62.6, appearance: {disk: 1.4, disk_outer: 13, temperature: 11000, jets: 0.5}, description: "The first widely accepted black hole, feeding on a blue supergiant. Hawking bet against it and lost.", facts: {Mass: 21 Suns, Companion orbit: 5.6 days}}
+      - {id: cygnus-x1-star, name: HDE 226868, kind: star, radius_km: 15500000, orbit: {a_au: 0.244, phase: 35}, appearance: {temperature: 31000, activity: 0.4}, description: "The blue supergiant being stripped by Cygnus X-1.", facts: {Type: O9.7Iab}}
+  - system: {id: gaia-bh1-sys, name: Gaia BH1, ra: 262.1713, dec: -0.5811, distance_ly: 1560}
+    bodies:
+      - {id: gaia-bh1, name: Gaia BH1, kind: black_hole, radius_km: 28.4, appearance: {disk: 0, disk_outer: 8, temperature: 4000, jets: 0}, description: "The nearest known black hole, and a quiet one: no glowing disk, only bent starlight.", facts: {Mass: 9.6 Suns, Distance: "1,560 light-years"}}
+      - {id: gaia-bh1-star, name: Gaia BH1 companion, kind: star, radius_km: 690000, orbit: {a_au: 1.4, phase: 210}, appearance: {temperature: 5850, activity: 0.4}, description: "A Sun-like star circling an invisible partner.", facts: {Type: G}}
